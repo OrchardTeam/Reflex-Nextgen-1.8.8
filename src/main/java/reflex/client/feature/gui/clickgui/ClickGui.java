@@ -23,6 +23,7 @@ import reflex.client.feature.gui.settings.SettingList;
 import reflex.client.feature.module.Module;
 import reflex.client.feature.module.ModuleManager;
 import reflex.client.feature.module.Setting;
+import reflex.client.feature.module.impl.network.WispcraftModule;
 import reflex.client.feature.module.setting.ColorSetting;
 import reflex.client.feature.module.setting.SwitchSetting;
 import velour.base.color.Colors;
@@ -600,6 +601,7 @@ public class ClickGui extends GuiScreen {
 
     // saves whenever the menu closes
     public void onGuiClosed() {
+        WispcraftModule.send();
         Config.save(moduleManager);
     }
 

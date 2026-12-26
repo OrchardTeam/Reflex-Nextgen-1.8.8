@@ -15,6 +15,7 @@ import reflex.client.feature.hud.impl.custom.CustomButton;
 import reflex.client.feature.hud.impl.music.MusicScreen;
 import reflex.client.feature.module.Module;
 import reflex.client.feature.module.ModuleManager;
+import reflex.client.feature.module.impl.network.WispcraftModule;
 
 /**
  * The main file for starting and managing all systems
@@ -43,6 +44,7 @@ public class Reflex {
 
         // Has to be after loadMods so there are mods to load into
         Config.load(moduleManager);
+        WispcraftModule.send();
 
         hud = new Hud(moduleManager);
 

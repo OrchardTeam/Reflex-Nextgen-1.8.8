@@ -73,6 +73,7 @@ public class ServerData {
 	public boolean hasPing = false;
 	public boolean serverIconEnabled = false;
 	public boolean isDefault = false;
+	public boolean featured = false;
 	public boolean enableCookies;
 
 	private static final Logger logger = LogManager.getLogger("MOTDQuery");

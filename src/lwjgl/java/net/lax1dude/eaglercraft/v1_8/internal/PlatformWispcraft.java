@@ -11,4 +11,14 @@ public class PlatformWispcraft {
 
     public static void open() {
     }
+
+    public static void enable(boolean on) {
+    }
+
+    public static void setProxy(String url) {
+    }
+
+    public static String getProxy() {
+        return "";
+    }
 }

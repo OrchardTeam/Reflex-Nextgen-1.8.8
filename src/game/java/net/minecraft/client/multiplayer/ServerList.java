@@ -21,6 +21,8 @@ import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.EnumChatFormatting;
+import reflex.client.feature.gui.mainmenu.Featured;
+import reflex.client.feature.module.impl.network.WispcraftModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -85,7 +87,11 @@ public class ServerList {
 			freeServerIcons();
 
 			this.allServers.clear();
+			Featured.add(this.allServers);
 			for (DefaultServer srv : EagRuntime.getConfiguration().getDefaultServerList()) {
+				if (WispcraftModule.hides(srv.addr)) {
+					continue;
+				}
 				ServerData dat = new ServerData(srv.name, srv.addr, true);
 				dat.isDefault = true;
 				dat.hideAddress = srv.hideAddress;
@@ -249,7 +255,12 @@ public class ServerList {
 			ServerData dat = this.servers.get(i);
 			if (dat.pingSentTime <= 0l) {
 				dat.pingSentTime = EagRuntime.steadyTimeMillis();
-				if (RateLimitTracker.isLockedOut(dat.serverIP)) {
+				if (WispcraftModule.blocks(dat.serverIP)) {
+					dat.serverMOTD = "Turn on the Wispcraft mod to join";
+					dat.pingToServer = -1l;
+					dat.hasPing = true;
+					dat.field_78841_f = true;
+				} else if (RateLimitTracker.isLockedOut(dat.serverIP)) {
 					logger.error(
 							"Server {} locked this client out on a previous connection, will not attempt to reconnect",
 							dat.serverIP);

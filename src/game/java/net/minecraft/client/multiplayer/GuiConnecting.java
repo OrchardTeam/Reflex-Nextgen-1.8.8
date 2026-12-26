@@ -20,6 +20,8 @@ import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ChatComponentText;
+import reflex.client.feature.gui.mainmenu.Banned;
+import reflex.client.feature.gui.mainmenu.Featured;
 import reflex.client.feature.module.impl.network.ProtocolModule;
 import reflex.client.feature.module.impl.network.WispcraftModule;
 
@@ -135,11 +137,16 @@ public class GuiConnecting extends GuiScreen {
 			if (this.currentAddress == null) {
 				mc.displayGuiScreen(GuiDisconnected.createRateLimitKick(previousGuiScreen));
 			} else if (webSocket == null) {
+				if (Featured.blocks(currentAddress)) {
+					mc.displayGuiScreen(new Banned(previousGuiScreen));
+					return;
+				}
 				if (WispcraftModule.blocks(currentAddress)) {
 					mc.displayGuiScreen(new GuiDisconnected(previousGuiScreen, "connect.failed",
 							new ChatComponentText("Turn on the Wispcraft mod to join java:// servers")));
 					return;
 				}
+				WispcraftModule.send();
 				ProtocolModule.send();
 				logger.info("Connecting to: {}", currentAddress);
 				webSocket = PlatformNetworking.openWebSocket(currentAddress);
@@ -186,7 +193,7 @@ public class GuiConnecting extends GuiScreen {
 					}
 				}
 			}
-			if (timer > 200) {
+			if (timer > (currentAddress.contains("java://") ? 600 : 200)) {
 				if (webSocket != null) {
 					webSocket.close();
 				}

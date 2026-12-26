@@ -2,9 +2,11 @@ Dec 26
 + Wispcraft, join java servers with java:// b4 the ip.
 + Freelook.
 + Snaplook.
-+ Join java servers up to 26.3, not just 1.8.
++ Join java servers up to 26.4.1, not just 1.8.
 + Protocol mod to pick the version yourself.
 + Wispcraft mod and a Network tab.
++ Featured servers.
++ Change the proxy in the Wispcraft mod.
 
 Dec 25
 + Toggle sprint and toggle sneak.

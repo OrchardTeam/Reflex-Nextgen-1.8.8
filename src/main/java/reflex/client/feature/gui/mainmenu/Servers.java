@@ -32,6 +32,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
+import reflex.client.feature.module.impl.network.WispcraftModule;
 import velour.base.color.Colors;
 import velour.base.draw.Images;
 import velour.base.draw.Rects;
@@ -52,11 +53,13 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
     private static final int STEP = ROW + 4;
     private static final int ICON = 26;
     private static final int RED = 0xFFFF8A8A;
+    private static final int GOLD = 0xFFFFD25E;
     private static final int PROTOCOL = 47;
 
     private static final Svg UP = new Svg("chevron-up", false);
     private static final Svg DOWN = new Svg("chevron-down", false);
     private static final Svg SERVER = new Svg("server", false);
+    private static final Svg STAR = new Svg("star-full", false);
     private static final Svg SHARED = new Svg("wifi", false);
 
     private enum Doing {
@@ -104,6 +107,7 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
     }
 
     private void load() {
+        WispcraftModule.send();
         servers = ServerList.getServerList();
         servers.loadServerList();
         if (shared == null) {
@@ -160,7 +164,7 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
         Fade.set(picked != null ? see : see * 0.45);
         join.draw(x, y, 75, picked != null ? mouseX : -999, mouseY);
 
-        boolean mine = picked instanceof ServerData;
+        boolean mine = mine();
         Fade.set(mine ? see : see * 0.45);
         edit.draw(x, y + 25, 75, mine ? mouseX : -999, mouseY);
         delete.draw(x + 79, y + 25, 75, mine ? mouseX : -999, mouseY);
@@ -205,7 +209,7 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
         }
 
         icon(server, x + 5, y + 5);
-        if (over && mouseX < x + 5 + ICON && moves()) {
+        if (over && mouseX < x + 5 + ICON && moves() && !server.featured) {
             arrows(server, x + 5, y + 5, mouseY < y + ROW / 2);
         }
 
@@ -225,7 +229,12 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
         }
 
         int textX = x + ICON + 13;
-        ColorText.draw(Words.FONT, server.serverName, textX, y + 5, right - 24 - countWide - textX, Palette.TEXT);
+        int nameX = textX;
+        if (server.featured) {
+            STAR.middle(textX + 4, y + 9, 9, Fade.color(GOLD));
+            nameX += 12;
+        }
+        ColorText.draw(Words.FONT, server.serverName, nameX, y + 5, right - 24 - countWide - nameX, Palette.TEXT);
 
         String[] about = server.serverMOTD.split("\n");
         int room = right - 8 - TopBar.SMALL.width(ping) - textX;
@@ -261,10 +270,10 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
     private void arrows(ServerData server, int x, int y, boolean upper) {
         int at = indexOf(server);
         Rects.rounded(x, y, ICON, ICON, Style.ROUND, Fade.color(0xB0000000));
-        if (at > 0) {
+        if (movable(at - 1)) {
             UP.middle(x + ICON / 2, y + 7, 12, Fade.color(upper ? Palette.TEXT : Colors.fade(Palette.TEXT, 0.5)));
         }
-        if (at < servers.countServers() - 1) {
+        if (movable(at + 1)) {
             DOWN.middle(x + ICON / 2, y + 19, 12, Fade.color(upper ? Colors.fade(Palette.TEXT, 0.5) : Palette.TEXT));
         }
     }
@@ -296,6 +305,14 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
 
     private int left() {
         return width / 2 - 155;
+    }
+
+    private boolean mine() {
+        return picked instanceof ServerData && !((ServerData) picked).featured;
+    }
+
+    private boolean movable(int at) {
+        return at >= 0 && at < servers.countServers() && !servers.getServerData(at).featured;
     }
 
     private boolean moves() {
@@ -370,10 +387,10 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
         } else if (picked != null && join.click(mouseX, mouseY)) {
             sound();
             join();
-        } else if (picked instanceof ServerData && edit.click(mouseX, mouseY)) {
+        } else if (mine() && edit.click(mouseX, mouseY)) {
             ServerData server = (ServerData) picked;
             open(Doing.EDITING, server.serverName, server.serverIP);
-        } else if (picked instanceof ServerData && delete.click(mouseX, mouseY)) {
+        } else if (mine() && delete.click(mouseX, mouseY)) {
             sound();
             doing = Doing.DELETING;
             String text = "'" + ((ServerData) picked).serverName + "' " + I18n.format("selectServer.deleteWarning");
@@ -460,7 +477,7 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
         }
 
         Object row = shown().get(at);
-        if (row instanceof ServerData && moves() && mouseX < left() + 5 + ICON) {
+        if (row instanceof ServerData && !((ServerData) row).featured && moves() && mouseX < left() + 5 + ICON) {
             int inside = (list.mouse(mouseX, mouseY) - TOP - 6) % STEP;
             swap(at, inside < ROW / 2 ? at - 1 : at + 1);
             return;
@@ -474,7 +491,7 @@ public class Servers extends GuiScreen implements GuiYesNoCallback {
     }
 
     private boolean swap(int from, int to) {
-        if (from < 0 || to < 0 || from >= servers.countServers() || to >= servers.countServers()) {
+        if (!movable(from) || !movable(to)) {
             return false;
         }
         servers.swapServers(from, to);
