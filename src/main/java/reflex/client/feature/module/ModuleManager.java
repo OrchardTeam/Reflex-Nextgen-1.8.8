@@ -21,6 +21,8 @@ import reflex.client.feature.module.impl.hotbar.SmoothHotbarModule;
 import reflex.client.feature.module.impl.light.FullbrightModule;
 import reflex.client.feature.module.impl.look.FreelookModule;
 import reflex.client.feature.module.impl.look.SnaplookModule;
+import reflex.client.feature.module.impl.network.ProtocolModule;
+import reflex.client.feature.module.impl.network.WispcraftModule;
 import reflex.client.feature.module.impl.pacing.FramePacingModule;
 import reflex.client.feature.module.impl.sneak.SmoothSneak;
 import reflex.client.feature.module.impl.tab.TabSlideModule;
@@ -65,6 +67,8 @@ public class ModuleManager {
         register(new SmoothZoomModule(), "Smooth", "zoom-in");
         register(new SmoothHotbarModule(), "Smooth", "rectangle-ellipsis");
         register(new FramePacingModule(), "FPS", "gauge");
+        register(new WispcraftModule(), "Network", "globe");
+        register(new ProtocolModule(), "Network", "arrow-left-right");
         // register(new ChunkSlideModule()); This is too buggy i'll fix this later
     }//yes I am so fucking lazy im not making a category and manually typing it and im using icons i found off lucide
 

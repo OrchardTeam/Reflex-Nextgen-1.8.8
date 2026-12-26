@@ -20,6 +20,8 @@ import net.minecraft.client.gui.GuiDisconnected;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ChatComponentText;
+import reflex.client.feature.module.impl.network.ProtocolModule;
+import reflex.client.feature.module.impl.network.WispcraftModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -133,6 +135,12 @@ public class GuiConnecting extends GuiScreen {
 			if (this.currentAddress == null) {
 				mc.displayGuiScreen(GuiDisconnected.createRateLimitKick(previousGuiScreen));
 			} else if (webSocket == null) {
+				if (WispcraftModule.blocks(currentAddress)) {
+					mc.displayGuiScreen(new GuiDisconnected(previousGuiScreen, "connect.failed",
+							new ChatComponentText("Turn on the Wispcraft mod to join java:// servers")));
+					return;
+				}
+				ProtocolModule.send();
 				logger.info("Connecting to: {}", currentAddress);
 				webSocket = PlatformNetworking.openWebSocket(currentAddress);
 				if (webSocket == null) {

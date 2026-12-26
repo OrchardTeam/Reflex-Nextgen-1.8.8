@@ -12,6 +12,7 @@ import reflex.client.feature.module.Setting;
 import reflex.client.feature.module.setting.ButtonSetting;
 import reflex.client.feature.module.setting.ChipsSetting;
 import reflex.client.feature.module.setting.ColorSetting;
+import reflex.client.feature.module.setting.GridSetting;
 import reflex.client.feature.module.setting.KeySetting;
 import reflex.client.feature.module.setting.SliderSetting;
 import reflex.client.feature.module.setting.SwitchSetting;
@@ -60,6 +61,9 @@ public class SettingList {
         }
         if (setting instanceof ButtonSetting) {
             return new ButtonRow((ButtonSetting) setting);
+        }
+        if (setting instanceof GridSetting) {
+            return new GridRow((GridSetting) setting);
         }
         return new PickRow(setting);
     }
