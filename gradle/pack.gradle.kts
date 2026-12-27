@@ -6,6 +6,7 @@ import java.util.zip.DeflaterOutputStream
 
 val wispcraft = rootProject.file("target_teavm_javascript/javascript/wispcraft.js")
 val via = rootProject.file("protocol/via.js")
+val webgpu = listOf("shader", "memory", "textures", "pipelines", "context", "start").map { rootProject.file("src/main/java/reflex/webgpu/$it.js") }
 val letters = ('!'..'~').filter { it !in "<>&\"'\\`" }.take(85).joinToString("")
 
 fun base85(bytes: ByteArray): String {
@@ -59,6 +60,8 @@ tasks.matching { it.name.startsWith("make") && (it.name.endsWith("OfflineDownloa
 				val packed = pack("<script type=\"text/plain\" id=\"via\">\n</script>", "via", "\n</script>", { via.readBytes() }, true)
 				html = html.replace("<script type=\"text/javascript\" id=\"wispcraft\">", packed + "\n<script type=\"text/javascript\" id=\"wispcraft\">")
 			}
+			val script = webgpu.joinToString("\n") { it.readText() }
+			html = html.replace("<script type=\"text/javascript\" id=\"wispcraft\">", "<script type=\"text/javascript\" id=\"webgpu\">\n(function() {\n\"use strict\";\n$script\n})();\n</script>\n<script type=\"text/javascript\" id=\"wispcraft\">")
 			file.writeText(html)
 			println("${file.name}: ${before.length / 1000000} mb -> ${html.length / 1000000} mb")
 		}

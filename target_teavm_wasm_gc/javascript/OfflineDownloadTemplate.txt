@@ -452,7 +452,7 @@ window.eaglercraftXOpts = {
 	}
 
 	window.addEventListener("DOMContentLoaded", function() {
-		Promise.all([unpack("launch_code", "text/javascript"), unpack("launch_assets", null)]).then(function(done) {
+		Promise.all([unpack("launch_code", "text/javascript"), unpack("launch_assets", null), window.reflexWebgpu]).then(function(done) {
 			unpacked = done;
 			open();
 		}, function(e) {
