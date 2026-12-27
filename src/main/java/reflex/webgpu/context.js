@@ -1095,17 +1095,17 @@ class Context {
     }
 
     drawRangeElements(mode, start, end, count, type, offset) {
-        this.drawElementsInstanced(mode, count, type, offset, 1);
+        this.drawElementsInstanced(mode, count, type, offset, 1, end + 1);
     }
 
-    drawElementsInstanced(mode, count, type, offset, instances) {
+    drawElementsInstanced(mode, count, type, offset, instances, end) {
         const buffer = this.vao.index;
         if (count <= 0 || instances <= 0 || !buffer || !buffer.chunk) {
             return;
         }
         const wide = type === 0x1405;
         const format = wide ? "uint32" : "uint16";
-        const pass = this.prepare(mode, format, 1 << 30, instances);
+        const pass = this.prepare(mode, format, end || 1 << 30, instances);
         if (!pass) {
             return;
         }
