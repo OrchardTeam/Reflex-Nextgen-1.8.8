@@ -25,6 +25,7 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumWorldBlockLayer;
 import net.minecraft.world.World;
+import reflex.perf.GpuTerrain;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -58,7 +59,7 @@ public class RenderChunk {
 	public CompiledChunk compiledChunk = CompiledChunk.DUMMY;
 	private ChunkCompileTaskGenerator compileTask = null;
 	private final Set<TileEntity> field_181056_j = Sets.newHashSet();
-	private final int index;
+	public final int index;
 	public AxisAlignedBB boundingBox;
 	private int frameIndex = -1;
 	private boolean needsUpdate = true;
@@ -279,6 +280,9 @@ public class RenderChunk {
 			this.compiledChunk.setState(null);
 			this.compiledChunk.setStateRealisticWater(null);
 			this.compiledChunk = CompiledChunk.DUMMY;
+		}
+		if (GpuTerrain.on) {
+			GpuTerrain.drop(this.index);
 		}
 	}
 

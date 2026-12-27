@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.chunk.ListedRenderChunk;
 import net.minecraft.client.renderer.chunk.RenderChunk;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumWorldBlockLayer;
+import reflex.perf.GpuTerrain;
 
 public class ChunkUpdateManager {
 
@@ -189,6 +190,11 @@ public class ChunkUpdateManager {
 
 	public void uploadChunk(final EnumWorldBlockLayer player, final WorldRenderer chunkRenderer,
 			final RenderChunk compiledChunkIn, final CompiledChunk parCompiledChunk) {
+		if (GpuTerrain.on) {
+			GpuTerrain.upload(compiledChunkIn, player, chunkRenderer);
+			chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);
+			return;
+		}
 		this.uploadDisplayList(chunkRenderer,
 				((ListedRenderChunk) compiledChunkIn).getDisplayList(player, parCompiledChunk), compiledChunkIn);
 		chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);

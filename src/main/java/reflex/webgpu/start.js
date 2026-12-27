@@ -13,7 +13,7 @@ async function start() {
         throw new Error("No graphics card that works with WebGPU");
     }
     const device = await adapter.requestDevice({
-        requiredLimits: { maxBufferSize: adapter.limits.maxBufferSize, maxTextureDimension2D: adapter.limits.maxTextureDimension2D }
+        requiredLimits: { maxBufferSize: adapter.limits.maxBufferSize, maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxTextureDimension2D: adapter.limits.maxTextureDimension2D }
     });
     let shown = 0;
     device.addEventListener("uncapturederror", (event) => {

@@ -114,6 +114,7 @@ class Context {
         this.zeros.upload(device.queue);
         this.draws = 0;
         this.stats = { draws: 0, passes: 0, frames: 0 };
+        this.terrain = new Terrain(this);
     }
 
     commands() {
@@ -399,7 +400,11 @@ class Context {
         }
     }
 
-    bufferSubData(target, offset, data) {
+    bufferSubData(target, offset, data, from, length) {
+        if (target >= TERRAIN && target <= TERRAIN_FRAME) {
+            this.terrain.receive(target, offset, data, from, length);
+            return;
+        }
         const buffer = this.bound(target);
         if (buffer.used === this.serial && offset < buffer.end) {
             this.flush();
@@ -1035,6 +1040,10 @@ class Context {
     }
 
     drawArrays(mode, first, count) {
+        if (mode >= TERRAIN && mode <= TERRAIN_RESET) {
+            this.terrain.command(mode, first);
+            return;
+        }
         this.drawArraysInstanced(mode, first, count, 1);
     }
 

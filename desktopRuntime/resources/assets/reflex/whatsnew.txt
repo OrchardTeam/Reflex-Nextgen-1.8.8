@@ -8,6 +8,7 @@ Dec 26
 + Featured servers.
 + Change the proxy in the Wispcraft mod.
 + Experimental WebGPU, add ?webgpu=true to the url.
++ WebGPU draws chunks on the gpu now.
 
 Dec 25
 + Toggle sprint and toggle sneak.

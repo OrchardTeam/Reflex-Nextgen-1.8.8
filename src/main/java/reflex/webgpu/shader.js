@@ -815,14 +815,17 @@ function linkShaders(vertex, fragment) {
         }
     }
 
-    const vertexCode = (kinds) => {
+    const vertexCode = (kinds, pull) => {
         let code = shared + passed + "var<private> gl_position: vec4<f32>;\nvar<private> gl_vertex: i32;\nvar<private> gl_point: f32;\nvar<private> gl_instance: i32;\n"
-            + vertex.globals.join("\n") + "\n" + vertex.code + "struct Vertex {\n@builtin(vertex_index) vertex: u32,\n@builtin(instance_index) instance: u32,\n";
-        for (const each of vertex.inputs) {
+            + vertex.globals.join("\n") + "\n" + vertex.code + (pull ? pull.globals : "") + "struct Vertex {\n@builtin(vertex_index) vertex: u32,\n@builtin(instance_index) instance: u32,\n";
+        for (const each of pull ? [] : vertex.inputs) {
             code += "@location(" + each.location + ") x_" + each.name + ": " + vectorOf(kinds[each.location] || baseOf(each.type), vectorSize(each.type)) + ",\n";
         }
         code += "}\n@vertex fn main(input: Vertex) -> Passed {\ngl_vertex = i32(input.vertex);\ngl_instance = i32(input.instance);\n";
-        for (const each of vertex.inputs) {
+        if (pull) {
+            code += "let vertex = input.vertex;\nlet instance = input.instance;\n" + pull.code;
+        }
+        for (const each of pull ? [] : vertex.inputs) {
             code += "x_" + each.name + " = " + each.type + "(input.x_" + each.name + ");\n";
         }
         code += "f_main();\nvar output: Passed;\ngl_position.z = (gl_position.z + gl_position.w) * 0.5;\ngl_position.y = -gl_position.y;\noutput.gl_position = gl_position;\n";

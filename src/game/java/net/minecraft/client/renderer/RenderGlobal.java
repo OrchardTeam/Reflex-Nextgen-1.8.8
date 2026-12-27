@@ -101,6 +101,7 @@ import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.Chunk;
 import net.optifine.CustomSky;
 import reflex.client.feature.module.impl.pacing.FramePacingModule;
+import reflex.perf.GpuTerrain;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -487,6 +488,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 				this.field_181024_n.clear();
 			}
 
+			GpuTerrain.start(this.renderDistanceChunks, this.mc.gameSettings.enableDynamicLights);
 			this.viewFrustum = new ViewFrustum(this.theWorld, this.mc.gameSettings.renderDistanceChunks, this,
 					this.renderChunkFactory);
 			if (this.theWorld != null) {
@@ -886,6 +888,9 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 				++j;
 			}
 		}
+		if (GpuTerrain.on) {
+			j = GpuTerrain.filled();
+		}
 
 		return HString.format("C: %d/%d %sD: %d, %s",
 				new Object[] { Integer.valueOf(j), Integer.valueOf(i), this.mc.renderChunksMany ? "(s) " : "",
@@ -933,6 +938,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		}
 
 		BlockPos blockpos1 = new BlockPos(d3, d4 + (double) viewEntity.getEyeHeight(), d5);
+		if (GpuTerrain.on) {
+			this.setupGpuTerrain(d3, d4, d5, blockpos1, camera, playerSpectator);
+			return;
+		}
 		RenderChunk renderchunk = this.viewFrustum.getRenderChunk(blockpos1);
 		BlockPos blockpos = new BlockPos(MathHelper.floor_double(d3 / 16.0D) * 16,
 				MathHelper.floor_double(d4 / 16.0D) * 16, MathHelper.floor_double(d5 / 16.0D) * 16);
@@ -1053,6 +1062,42 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		this.chunksToUpdate.addAll(set);
 	}
 
+	private void setupGpuTerrain(double x, double y, double z, BlockPos eye, ICamera camera, boolean playerSpectator) {
+		boolean seeThrough = !this.mc.renderChunksMany
+				|| playerSpectator && this.theWorld.getBlockState(eye).getBlock().isOpaqueCube();
+		if (GpuTerrain.camera(x, y, z, eye, seeThrough)) {
+			boolean closed = !playerSpectator && eye.getY() >= 0 && eye.getY() < 256
+					&& this.getVisibleFacings(eye).isEmpty();
+			GpuTerrain.look(this.viewFrustum, eye, closed, seeThrough);
+		}
+
+		List<RenderChunk> outdated = GpuTerrain.outdated(camera);
+		if (!outdated.isEmpty()) {
+			BlockPos corner = new BlockPos(MathHelper.floor_double(x / 16.0D) * 16,
+					MathHelper.floor_double(y / 16.0D) * 16, MathHelper.floor_double(z / 16.0D) * 16);
+			Set<RenderChunk> waiting = this.chunksToUpdate;
+			this.chunksToUpdate = Sets.newLinkedHashSet();
+			for (int i = 0, l = outdated.size(); i < l; ++i) {
+				RenderChunk chunk = outdated.get(i);
+				if (this.mc.gameSettings.chunkFix ? this.isPositionInRenderChunkHack(eye, chunk)
+						: this.isPositionInRenderChunk(corner, chunk)) {
+					this.renderDispatcher.updateChunkNow(chunk);
+					chunk.setNeedsUpdate(false);
+					GpuTerrain.changed();
+				} else {
+					this.chunksToUpdate.add(chunk);
+				}
+			}
+			this.chunksToUpdate.addAll(waiting);
+		}
+
+		this.renderInfos.clear();
+		List<RenderChunk> crowded = GpuTerrain.crowded(this.theWorld, camera);
+		for (int i = 0, l = crowded.size(); i < l; ++i) {
+			this.renderInfos.add(new RenderGlobal.ContainerLocalRenderInformation(crowded.get(i), (EnumFacing) null, 0));
+		}
+	}
+
 	private boolean isPositionInRenderChunk(BlockPos pos, RenderChunk renderChunkIn) {
 		BlockPos blockpos = renderChunkIn.getPosition();
 		return MathHelper.abs_int(pos.getX() - blockpos.getX()) > 16 ? false
@@ -1156,7 +1201,14 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 				this.prevRenderSortZ = entityIn.posZ;
 				int k = 0;
 
-				for (int ii = 0, ll = this.renderInfos.size(); ii < ll; ++ii) {
+				if (GpuTerrain.on) {
+					List<RenderChunk> water = GpuTerrain.water();
+					for (int ii = 0, ll = Math.min(15, water.size()); ii < ll; ++ii) {
+						this.renderDispatcher.updateTransparencyLater(water.get(ii));
+					}
+				}
+
+				for (int ii = 0, ll = GpuTerrain.on ? 0 : this.renderInfos.size(); ii < ll; ++ii) {
 					RenderGlobal.ContainerLocalRenderInformation renderglobal$containerlocalrenderinformation = this.renderInfos
 							.get(ii);
 					if (renderglobal$containerlocalrenderinformation.renderChunk.compiledChunk
@@ -1166,6 +1218,14 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 					}
 				}
 			}
+		}
+
+		if (GpuTerrain.on) {
+			this.mc.entityRenderer.enableLightmap();
+			GpuTerrain.draw(blockLayerIn);
+			this.mc.entityRenderer.disableLightmap();
+			GlStateManager.resetColor();
+			return GpuTerrain.filled();
 		}
 
 		int l = 0;
@@ -1495,7 +1555,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		if (FramePacingModule.chunksCanWait()) {
 			return;
 		}
-		this.displayListEntitiesDirty |= this.renderDispatcher.updateChunks(finishTimeNano);
+		if (this.renderDispatcher.updateChunks(finishTimeNano)) {
+			this.displayListEntitiesDirty = true;
+			GpuTerrain.changed();
+		}
 		if (!this.chunksToUpdate.isEmpty()) {
 			Iterator iterator = this.chunksToUpdate.iterator();
 
@@ -2236,6 +2299,9 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 				++j;
 				k += compiledchunk.getTileEntities().size();
 			}
+		}
+		if (GpuTerrain.on) {
+			j = GpuTerrain.filled();
 		}
 
 		return "" + Minecraft.getDebugFPS() + "fps | C: " + j + "/" + i + ", E: " + this.countEntitiesRendered + "+" + k

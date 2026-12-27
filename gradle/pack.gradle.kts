@@ -6,7 +6,7 @@ import java.util.zip.DeflaterOutputStream
 
 val wispcraft = rootProject.file("target_teavm_javascript/javascript/wispcraft.js")
 val via = rootProject.file("protocol/via.js")
-val webgpu = listOf("shader", "memory", "textures", "pipelines", "context", "start").map { rootProject.file("src/main/java/reflex/webgpu/$it.js") }
+val webgpu = listOf("shader", "memory", "textures", "pipelines", "context", "start").map { rootProject.file("src/main/java/reflex/webgpu/$it.js") }.let { listOf(rootProject.file("src/main/java/reflex/perf/terrain.js")) + it }
 val letters = ('!'..'~').filter { it !in "<>&\"'\\`" }.take(85).joinToString("")
 
 fun base85(bytes: ByteArray): String {

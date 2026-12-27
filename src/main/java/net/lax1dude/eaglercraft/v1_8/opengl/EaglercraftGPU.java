@@ -320,6 +320,10 @@ public class EaglercraftGPU {
 		}
 	}
 	
+	public static void prepare(int attribs) {
+		FixedFunctionPipeline.setupRenderDisplayList(attribs).update();
+	}
+
 	public static void flushDisplayList(int displayList) {
 		DisplayList dp = mapDisplayListsGL.get(displayList);
 		if(dp == null) {

@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumWorldBlockLayer;
 import net.minecraft.world.World;
+import reflex.perf.GpuTerrain;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -55,6 +56,9 @@ public class ListedRenderChunk extends RenderChunk {
 		for (int i = 0; i < layers.length; ++i) {
 			if (generator.getCompiledChunk().isLayerEmpty(layers[i])) {
 				EaglercraftGPU.flushDisplayList(this.baseDisplayList[i]);
+				if (GpuTerrain.on) {
+					GpuTerrain.clear(this.index, layers[i]);
+				}
 			}
 		}
 	}

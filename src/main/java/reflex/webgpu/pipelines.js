@@ -176,6 +176,11 @@ class Pipelines {
             vertex = this.device.createShaderModule({ code: program.linked.vertexCode(layout.kinds) });
             program.vertexModules.set(kinds, vertex);
         }
+        const buffers = layout.slots.map((slot) => ({ arrayStride: slot.stride, stepMode: slot.divisor ? "instance" : "vertex", attributes: slot.list.map((each) => ({ shaderLocation: each.shaderLocation, offset: each.offset, format: each.format })) }));
+        return this.build(program, vertex, buffers, state, topology, index, target, this.layout(program.linked.samplers.length, program.linked.blocks.length));
+    }
+
+    build(program, vertex, buffers, state, topology, index, target, layout) {
         const blend = state.blend ? {
             color: { srcFactor: BLENDS[state.srcColor], dstFactor: BLENDS[state.dstColor], operation: EQUATIONS[state.equation] },
             alpha: { srcFactor: BLENDS[state.srcAlpha], dstFactor: BLENDS[state.dstAlpha], operation: EQUATIONS[state.equation] }
@@ -185,10 +190,10 @@ class Pipelines {
         }
         const list = topology.startsWith("triangle");
         const descriptor = {
-            layout: this.layout(program.linked.samplers.length, program.linked.blocks.length),
+            layout: layout,
             vertex: {
                 module: vertex,
-                buffers: layout.slots.map((slot) => ({ arrayStride: slot.stride, stepMode: slot.divisor ? "instance" : "vertex", attributes: slot.list.map((each) => ({ shaderLocation: each.shaderLocation, offset: each.offset, format: each.format })) }))
+                buffers: buffers
             },
             primitive: { topology: topology, frontFace: "cw", cullMode: list && state.cull ? state.cullFace === 0x404 ? "front" : "back" : "none" },
             fragment: {
