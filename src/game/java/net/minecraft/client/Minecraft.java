@@ -1,5 +1,7 @@
 package net.minecraft.client;
 
+import fi.dy.masa.eagler.LitematicaHooks;
+import reflex.client.feature.module.impl.litematica.LitematicaModule;
 import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -571,6 +573,7 @@ public class Minecraft implements IThreadListener {
 		//Minecraft.startGame() hook, runs after the game has finished loading everything
 		Reflex.INSTANCE.init();
 		ReplayHooks.start();
+		LitematicaHooks.start();
 		Loading.done();
 	}
 
@@ -1051,6 +1054,9 @@ public class Minecraft implements IThreadListener {
 	public void rightClickMouse() {
 		if (!this.playerController.func_181040_m()) {
 			this.rightClickDelayTimer = 4;
+			if (LitematicaHooks.stopsPlacing(this, this.thePlayer)) {
+				return;
+			}
 			boolean flag = true;
 			ItemStack itemstack = this.thePlayer.inventory.getCurrentItem();
 			if (this.objectMouseOver == null) {
@@ -1142,6 +1148,8 @@ public class Minecraft implements IThreadListener {
 	 */
 	public void runTick() throws IOException {
 		ReplayHooks.clientTick(true);
+		LitematicaModule.tick();
+		LitematicaHooks.tickStart();
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
 		}
@@ -1322,6 +1330,9 @@ public class Minecraft implements IThreadListener {
 				}
 
 				if (!touch) {
+					if (LitematicaHooks.mouseInput()) {
+						continue;
+					}
 					int i = Mouse.getEventButton();
 					KeyBinding.setKeyBindState(i - 100, Mouse.getEventButtonState());
 					if (Mouse.getEventButtonState()) {
@@ -1382,6 +1393,9 @@ public class Minecraft implements IThreadListener {
 
 			while (Keyboard.next()) {
 				int k = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
+				if (LitematicaHooks.keyInput()) {
+					continue;
+				}
 				if (k == 0x1D && (Keyboard.areKeysLocked() || isFullScreen())) {
 					KeyBinding.setKeyBindState(gameSettings.keyBindSprint.getKeyCode(), Keyboard.getEventKeyState());
 				}
@@ -1751,6 +1765,7 @@ public class Minecraft implements IThreadListener {
 
 		this.systemTime = getSystemTime();
 		ReplayHooks.clientTick(false);
+		LitematicaHooks.tickEnd(this);
 	}
 
 	private long placeTouchStartTime = -1l;
@@ -1826,6 +1841,7 @@ public class Minecraft implements IThreadListener {
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
 		this.loadWorld((WorldClient) null);
 		ReplayHooks.setWorldName(worldName);
+		LitematicaHooks.worldName = folderName;
 		renderManager.setEnableFNAWSkins(this.gameSettings.enableFNAWSkins);
 		SingleplayerServerController.launchEaglercraftServer(folderName, gameSettings.difficulty.getDifficultyId(),
 				Math.max(gameSettings.renderDistanceChunks, 2), worldSettingsIn);
@@ -1850,6 +1866,8 @@ public class Minecraft implements IThreadListener {
 	 * unloads the current world first
 	 */
 	public void loadWorld(WorldClient worldClientIn, String loadingMessage) {
+		WorldClient worldBefore = this.theWorld;
+		LitematicaHooks.worldPre(worldBefore, worldClientIn, this);
 		if (worldClientIn == null) {
 			NetHandlerPlayClient nethandlerplayclient = this.getNetHandler();
 			if (nethandlerplayclient != null) {
@@ -1905,6 +1923,7 @@ public class Minecraft implements IThreadListener {
 			this.thePlayer = null;
 		}
 
+		LitematicaHooks.worldPost(worldBefore, worldClientIn, this);
 		System.gc();
 		this.systemTime = 0L;
 	}

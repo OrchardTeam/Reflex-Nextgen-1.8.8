@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import com.replaymod.render.hooks.ODSShader;
 import com.replaymod.eagler.ReplayHooks;
@@ -1011,6 +1012,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					GlStateManager.enableDepth();
 					GlStateManager.disableBlend();
 					ReplayHooks.overlayDone(parFloat1, scaledresolution);
+					LitematicaHooks.overlay(parFloat1);
 					if (this.mc.gameSettings.hudPlayer) { // give the player model HUD good fps
 						this.mc.ingameGUI.drawEaglerPlayerOverlay(l - 3,
 								3 + this.mc.ingameGUI.overlayDebug.playerOffset, parFloat1);
@@ -1283,6 +1285,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				this.mc.thePlayer.isSpectator());
 		if (pass == 0 || pass == 2) {
 			this.mc.renderGlobal.updateChunks(finishTimeNano);
+			LitematicaHooks.prepare(partialTicks);
 		}
 
 		GlStateManager.matrixMode(GL_MODELVIEW);
@@ -1290,10 +1293,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		GlStateManager.disableAlpha();
 		GlStateManager.disableBlend();
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.SOLID, (double) partialTicks, pass, entity);
+		LitematicaHooks.solid(partialTicks);
 		GlStateManager.enableAlpha();
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.CUTOUT_MIPPED, (double) partialTicks, pass, entity);
+		LitematicaHooks.cutoutMipped(partialTicks);
 		this.mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).setBlurMipmap(false, false);
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.CUTOUT, (double) partialTicks, pass, entity);
+		LitematicaHooks.cutout(partialTicks);
 		this.mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).restoreLastBlurMipmap();
 		GlStateManager.alphaFunc(GL_GREATER, 0.1F);
 		GlStateManager.shadeModel(GL_FLAT);
@@ -1302,6 +1308,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
 			RenderHelper.enableStandardItemLighting();
+			LitematicaHooks.entities(partialTicks);
 			renderglobal.renderEntities(entity, frustum, partialTicks);
 			RenderHelper.disableStandardItemLighting();
 			this.disableLightmap();
@@ -1375,6 +1382,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
 		GlStateManager.shadeModel(GL_SMOOTH);
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.TRANSLUCENT, (double) partialTicks, pass, entity);
+		LitematicaHooks.translucent(partialTicks);
 		GlStateManager.shadeModel(GL_FLAT);
 		GlStateManager.depthMask(true);
 		GlStateManager.enableCull();
@@ -1388,6 +1396,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			MotionBlurModule.blur();
 		}
 		ReplayHooks.afterWorld(partialTicks);
+		LitematicaHooks.worldLast(partialTicks);
 
 		if (this.renderHand) {
 			GlStateManager.clear(GL_DEPTH_BUFFER_BIT);

@@ -4,3 +4,6 @@
 [submodule "replaymod"]
 	path = replaymod
 	url = https://github.com/ReflexNextgen/ReplayMod
+[submodule "litematica"]
+	path = litematica
+	url = https://github.com/ReflexNextgen/Litematica

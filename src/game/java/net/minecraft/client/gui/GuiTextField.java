@@ -441,7 +441,12 @@ public class GuiTextField extends Gui {
 	 */
 	public void drawTextBox() {
 		if (this.getVisible()) {
-			if (this.getEnableBackgroundDrawing()) {
+			if (this.isVanilla() && this.getEnableBackgroundDrawing()) {
+				drawRect(this.xPosition - 1, this.yPosition - 1, this.xPosition + this.width + 1,
+						this.yPosition + this.height + 1, -6250336);
+				drawRect(this.xPosition, this.yPosition, this.xPosition + this.width, this.yPosition + this.height,
+						-16777216);
+			} else if (this.getEnableBackgroundDrawing()) {
 				Restyle.field(this.xPosition, this.yPosition, this.width, this.height, this.isFocused, this.isEnabled);
 			}
 
@@ -492,17 +497,25 @@ public class GuiTextField extends Gui {
 		}
 	}
 
+	protected boolean isVanilla() {
+		return false;
+	}
+
+	private boolean isRestyled() {
+		return this.enableBackgroundDrawing && !this.isVanilla();
+	}
+
 	private String trim(String part, int room, boolean fromEnd) {
-		return this.enableBackgroundDrawing ? Restyle.trim(part, room, fromEnd)
+		return this.isRestyled() ? Restyle.trim(part, room, fromEnd)
 				: this.fontRendererInstance.trimStringToWidth(part, room, fromEnd);
 	}
 
 	private int widthOf(String part) {
-		return this.enableBackgroundDrawing ? Restyle.width(part) : this.fontRendererInstance.getStringWidth(part);
+		return this.isRestyled() ? Restyle.width(part) : this.fontRendererInstance.getStringWidth(part);
 	}
 
 	private int drawText(String part, int x, int y, int color) {
-		return this.enableBackgroundDrawing ? (int) Math.ceil(Restyle.text(part, x, y, color)) + 1
+		return this.isRestyled() ? (int) Math.ceil(Restyle.text(part, x, y, color)) + 1
 				: this.fontRendererInstance.drawStringWithShadow(part, (float) x, (float) y, color);
 	}
 

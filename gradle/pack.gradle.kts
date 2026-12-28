@@ -50,6 +50,7 @@ fun pack(html: String, id: String, end: String, read: (String) -> ByteArray, def
 
 val replayAssets = tasks.register<Copy>("copyReplayAssets") {
 	from(rootProject.file("replaymod/src/main/resources/assets"), rootProject.file("replaymod/jGui/src/main/resources/assets"))
+	from(rootProject.file("litematica/src/main/resources/assets"), rootProject.file("litematica/malilib/src/main/resources/assets"))
 	into(rootProject.file("desktopRuntime/resources/assets"))
 }
 

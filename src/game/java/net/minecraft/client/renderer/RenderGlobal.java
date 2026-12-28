@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import com.replaymod.render.hooks.ChunkLoadingRenderGlobal;
 import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
@@ -468,6 +469,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	 * Loads all the renderers and sets up the basic settings usage
 	 */
 	public void loadRenderers() {
+		LitematicaHooks.reloadRenderers();
 		if (this.theWorld != null) {
 			this.displayListEntitiesDirty = true;
 

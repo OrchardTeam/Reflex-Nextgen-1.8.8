@@ -39,7 +39,7 @@ import net.minecraft.util.ResourceLocation;
  * 
  */
 public class DefaultResourcePack extends ResourceIndex implements IResourcePack {
-	public static final Set<String> defaultResourceDomains = ImmutableSet.of("minecraft", "eagler", "replaymod", "jgui");
+	public static final Set<String> defaultResourceDomains = ImmutableSet.of("minecraft", "eagler", "replaymod", "jgui", "litematica", "malilib");
 
 	private final Collection<String> propertyFilesIndex;
 

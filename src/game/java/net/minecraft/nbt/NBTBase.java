@@ -26,7 +26,7 @@ import java.io.IOException;
  */
 public abstract class NBTBase {
 	public static final String[] NBT_TYPES = new String[] { "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE",
-			"BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]" };
+			"BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]", "LONG[]" };
 
 	abstract void write(DataOutput var1) throws IOException;
 
@@ -66,6 +66,8 @@ public abstract class NBTBase {
 			return new NBTTagCompound();
 		case 11:
 			return new NBTTagIntArray();
+		case 12:
+			return new NBTTagLongArray();
 		default:
 			return null;
 		}

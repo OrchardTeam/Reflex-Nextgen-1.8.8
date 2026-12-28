@@ -35,7 +35,10 @@ sourceSets {
 			"replaymod/src/shim/java",
 			"replaymod/src/platform-api/java",
 			"replaymod/jGui/src/main/java",
-			"replaymod/ReplayStudio/src/main/java"
+			"replaymod/ReplayStudio/src/main/java",
+			"litematica/src/main/java",
+			"litematica/src/shim/java",
+			"litematica/malilib/src/main/java"
 		)
 	}
 }

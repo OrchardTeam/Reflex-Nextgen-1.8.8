@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.text.SimpleDateFormat;
@@ -419,6 +420,7 @@ public class GuiOverlayDebug extends Gui {
 						Integer.valueOf(blockpos1.getY()), Integer.valueOf(blockpos1.getZ()) }));
 			}
 
+			LitematicaHooks.debug(arraylist);
 			return arraylist;
 		}
 	}

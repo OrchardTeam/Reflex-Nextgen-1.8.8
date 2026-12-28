@@ -1,5 +1,6 @@
 package net.minecraft.client.multiplayer;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -261,7 +262,9 @@ public class WorldClient extends World {
 		int j = parBlockPos.getY();
 		int k = parBlockPos.getZ();
 		this.invalidateBlockReceiveRegion(i, j, k, i, j, k);
-		return super.setBlockState(parBlockPos, parIBlockState, 3);
+		boolean changed = super.setBlockState(parBlockPos, parIBlockState, 3);
+		LitematicaHooks.blockChanged(parBlockPos);
+		return changed;
 	}
 
 	/**+

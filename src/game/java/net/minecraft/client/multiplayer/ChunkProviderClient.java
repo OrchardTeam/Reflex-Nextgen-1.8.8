@@ -1,5 +1,7 @@
 package net.minecraft.client.multiplayer;
 
+import fi.dy.masa.eagler.LitematicaHooks;
+import net.minecraft.client.Minecraft;
 import java.util.List;
 
 import com.carrotsearch.hppc.LongObjectHashMap;
@@ -81,6 +83,9 @@ public class ChunkProviderClient implements IChunkProvider {
 
 		this.chunkMapping.remove(ChunkCoordIntPair.chunkXZ2Int(parInt1, parInt2));
 		this.chunkListing.remove(chunk);
+		if (this.worldObj == Minecraft.getMinecraft().theWorld) {
+			LitematicaHooks.chunkUnloaded(parInt1, parInt2);
+		}
 	}
 
 	/**+

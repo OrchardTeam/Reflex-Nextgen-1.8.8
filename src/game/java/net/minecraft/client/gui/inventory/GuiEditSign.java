@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.inventory;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import net.lax1dude.eaglercraft.v1_8.Display;
 import net.lax1dude.eaglercraft.v1_8.Keyboard;
 import net.lax1dude.eaglercraft.v1_8.PointerInputAbstraction;
@@ -59,6 +60,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		this.buttonList.add(this.doneBtn = new GuiButton(0, this.width / 2 - 100, this.height / 4 + 120,
 				I18n.format("gui.done", new Object[0])));
 		this.tileSign.setEditable(false);
+		LitematicaHooks.signOpened(this.tileSign);
 	}
 
 	/**+

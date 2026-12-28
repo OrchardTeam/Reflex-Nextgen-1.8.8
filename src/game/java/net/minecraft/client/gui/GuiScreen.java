@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -211,6 +212,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		}
 
 		this.drawHoveringText0(list, i, j, eagler);
+		LitematicaHooks.tooltip(itemstack, i, j);
 	}
 
 	/**+
@@ -559,7 +561,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 		if (Mouse.isCreated()) {
 			while (Mouse.next()) {
-				if (noTouch && !ReplayHooks.guiMouse(this)) {
+				if (noTouch && !ReplayHooks.guiMouse(this) && !LitematicaHooks.mouseInput()) {
 					this.handleMouseInput();
 				}
 			}
@@ -567,7 +569,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 		if (Keyboard.isCreated()) {
 			while (Keyboard.next()) {
-				if (!ReplayHooks.guiKeyboard(this)) {
+				if (!ReplayHooks.guiKeyboard(this) && !LitematicaHooks.keyInput()) {
 					this.handleKeyboardInput();
 				}
 			}

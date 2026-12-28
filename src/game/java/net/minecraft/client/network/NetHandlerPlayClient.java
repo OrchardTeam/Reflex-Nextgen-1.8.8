@@ -1,5 +1,6 @@
 package net.minecraft.client.network;
 
+import fi.dy.masa.eagler.LitematicaHooks;
 import com.replaymod.eagler.ReplayHooks;
 import com.replaymod.eagler.Skins;
 import java.io.IOException;
@@ -806,6 +807,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		if (!packetIn.func_149274_i() || !(this.clientWorldController.provider instanceof WorldProviderSurface)) {
 			chunk.resetRelightChecks();
 		}
+		LitematicaHooks.chunkLoaded(packetIn.getChunkX(), packetIn.getChunkZ());
 
 	}
 
@@ -1293,6 +1295,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			if (!(this.clientWorldController.provider instanceof WorldProviderSurface)) {
 				chunk.resetRelightChecks();
 			}
+			LitematicaHooks.chunkLoaded(j, k);
 		}
 
 	}
