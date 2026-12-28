@@ -176,7 +176,9 @@ public class GuiIngame extends Gui {
 
 		this.mc.getTextureManager().bindTexture(icons);
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-		this.renderBossHealth();
+		if (!ReplayHooks.hidesHud()) {
+			this.renderBossHealth();
+		}
 		if (this.mc.playerController.shouldDrawHUD() && !ReplayHooks.isCamera()) {
 			this.renderPlayerStats(scaledresolution);
 		}
@@ -200,7 +202,7 @@ public class GuiIngame extends Gui {
 
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.disableBlend();
-		if (this.recordPlayingUpFor > 0) {
+		if (this.recordPlayingUpFor > 0 && !ReplayHooks.hidesHud()) {
 			float f2 = (float) this.recordPlayingUpFor - partialTicks;
 			int l1 = (int) (f2 * 255.0F / 20.0F);
 			if (l1 > 255) {
@@ -249,9 +251,11 @@ public class GuiIngame extends Gui {
 			this.renderDemo(scaledresolution);
 		}
 
-		this.overlayDebug.renderDebugInfo(scaledresolution);
+		if (this.mc.gameSettings.showDebugInfo || !ReplayHooks.hidesHud()) {
+			this.overlayDebug.renderDebugInfo(scaledresolution);
+		}
 
-		if (this.field_175195_w > 0) {
+		if (this.field_175195_w > 0 && !ReplayHooks.hidesHud()) {
 			float f3 = (float) this.field_175195_w - partialTicks;
 			int i2 = 255;
 			if (this.field_175195_w > this.field_175193_B + this.field_175192_A) {
@@ -299,7 +303,7 @@ public class GuiIngame extends Gui {
 
 		ScoreObjective scoreobjective1 = scoreobjective != null ? scoreobjective
 				: scoreboard.getObjectiveInDisplaySlot(1);
-		if (scoreobjective1 != null) {
+		if (scoreobjective1 != null && !ReplayHooks.hidesHud()) {
 			this.renderScoreboard(scoreobjective1, scaledresolution);
 		}
 
@@ -336,7 +340,9 @@ public class GuiIngame extends Gui {
 		}
 
 		//temp ill change this later too dw
-		Reflex.INSTANCE.renderHud();
+		if (!ReplayHooks.hidesHud()) {
+			Reflex.INSTANCE.renderHud();
+		}
 
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
