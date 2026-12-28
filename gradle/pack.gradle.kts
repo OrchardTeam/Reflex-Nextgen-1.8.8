@@ -6,6 +6,7 @@ import java.util.zip.DeflaterOutputStream
 
 val wispcraft = rootProject.file("target_teavm_javascript/javascript/wispcraft.js")
 val via = rootProject.file("protocol/via.js")
+val ffmpeg = rootProject.file("replaymod/ffmpeg/dist/ffmpeg-single.js")
 val webgpu = listOf("shader", "memory", "textures", "pipelines", "context", "start").map { rootProject.file("src/main/java/reflex/webgpu/$it.js") }.let { listOf(rootProject.file("src/main/java/reflex/perf/terrain.js")) + it }
 val letters = ('!'..'~').filter { it !in "<>&\"'\\`" }.take(85).joinToString("")
 
@@ -47,6 +48,15 @@ fun pack(html: String, id: String, end: String, read: (String) -> ByteArray, def
 	return html.substring(0, from) + tag + "\n" + base85(bytes) + html.substring(to)
 }
 
+val replayAssets = tasks.register<Copy>("copyReplayAssets") {
+	from(rootProject.file("replaymod/src/main/resources/assets"), rootProject.file("replaymod/jGui/src/main/resources/assets"))
+	into(rootProject.file("desktopRuntime/resources/assets"))
+}
+
+tasks.matching { it.name.contains("Epk") || it.name.contains("EPK") }.configureEach {
+	dependsOn(replayAssets)
+}
+
 tasks.matching { it.name.startsWith("make") && (it.name.endsWith("OfflineDownload") || it.name.endsWith("WasmClientBundle")) }.configureEach {
 	doLast {
 		outputs.files.asFileTree.filter { it.name.endsWith("html") && it.name.contains("Offline") }.forEach { file ->
@@ -59,6 +69,9 @@ tasks.matching { it.name.startsWith("make") && (it.name.endsWith("OfflineDownloa
 			if (via.exists()) {
 				val packed = pack("<script type=\"text/plain\" id=\"via\">\n</script>", "via", "\n</script>", { via.readBytes() }, true)
 				html = html.replace("<script type=\"text/javascript\" id=\"wispcraft\">", packed + "\n<script type=\"text/javascript\" id=\"wispcraft\">")
+			}
+			if (ffmpeg.exists()) {
+				html = html.replace("<script type=\"text/javascript\" id=\"wispcraft\">", "<script type=\"text/plain\" id=\"ffmpeg-single\">" + ffmpeg.readText() + "</script>\n<script type=\"text/javascript\">window.ffmpegSingle = document.getElementById(\"ffmpeg-single\");</script>\n<script type=\"text/javascript\" id=\"wispcraft\">")
 			}
 			val script = webgpu.joinToString("\n") { it.readText() }
 			html = html.replace("<script type=\"text/javascript\" id=\"wispcraft\">", "<script type=\"text/javascript\" id=\"webgpu\">\n(function() {\n\"use strict\";\n$script\n})();\n</script>\n<script type=\"text/javascript\" id=\"wispcraft\">")

@@ -1,5 +1,6 @@
 package net.minecraft.client.resources;
 
+import com.replaymod.eagler.ResourcePacks;
 import java.io.Closeable;
 import java.io.IOException;
 import java.util.Iterator;
@@ -140,6 +141,7 @@ public class ResourcePackRepository {
 		EaglerFolderResourcePack.loadRemoteResourcePack(s1, s2, res -> {
 			if (res != null) {
 				ResourcePackRepository.this.resourcePackInstance = res;
+				ResourcePacks.installed(s2);
 				Minecraft.getMinecraft().scheduleResourcesRefresh();
 				cb.accept(true);
 				return;
@@ -159,6 +161,11 @@ public class ResourcePackRepository {
 	 */
 	public IResourcePack getResourcePackInstance() {
 		return this.resourcePackInstance;
+	}
+
+	public void setServerPack(IResourcePack pack) {
+		this.resourcePackInstance = pack;
+		Minecraft.getMinecraft().scheduleResourcesRefresh();
 	}
 
 	public void func_148529_f() {

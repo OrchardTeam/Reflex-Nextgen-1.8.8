@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import com.replaymod.render.hooks.EntityRendererHandler;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite;
@@ -101,6 +102,9 @@ public abstract class Render<T extends Entity> {
 	}
 
 	protected boolean canRenderName(T entity) {
+		if (EntityRendererHandler.hideNames()) {
+			return false;
+		}
 		return entity.getAlwaysRenderNameTagForRender() && entity.hasCustomName();
 	}
 

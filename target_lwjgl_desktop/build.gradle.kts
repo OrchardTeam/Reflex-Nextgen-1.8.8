@@ -12,7 +12,8 @@ java {
 sourceSets {
 	named("main") {
 		java.srcDirs(
-			"../src/lwjgl/java"
+			"../src/lwjgl/java",
+			"../replaymod/src/lwjgl/java"
 		)
 	}
 }

@@ -843,7 +843,7 @@ public class WorldServer extends World implements IThreadListener {
 
 	}
 
-	protected void onEntityRemoved(Entity entity) {
+	public void onEntityRemoved(Entity entity) {
 		super.onEntityRemoved(entity);
 		this.entitiesById.remove(entity.getEntityId());
 		this.entitiesByUuid.remove(entity.getUniqueID());

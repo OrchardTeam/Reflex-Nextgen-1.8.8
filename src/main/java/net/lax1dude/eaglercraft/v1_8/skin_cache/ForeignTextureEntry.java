@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.skin_cache;
 
+import com.replaymod.eagler.Skins;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftUUID;
 import net.lax1dude.eaglercraft.v1_8.profile.DefaultSkins;
 import net.lax1dude.eaglercraft.v1_8.profile.EaglerSkinTexture;
@@ -76,6 +77,7 @@ class ForeignTextureEntry extends SkinData {
 	}
 
 	protected void handleSkinResultPreset(int skinID) {
+		Skins.skin(uuid, skinID, null);
 		DefaultSkins skin = DefaultSkins.getSkinFromId(skinID);
 		skinLocation = skin.location;
 		skinModel = skin.model;
@@ -87,6 +89,7 @@ class ForeignTextureEntry extends SkinData {
 	}
 
 	protected void handleSkinResultCustomV3(byte[] customSkin, int modelID) {
+		Skins.skin(uuid, modelID, customSkin);
 		if(modelID != 0xFF) {
 			skinModel = SkinModel.getSanitizedModelFromId(modelID);
 		}else if(skinModel == null) {

@@ -1,3 +1,6 @@
 [submodule "protocol"]
 	path = protocol
 	url = https://github.com/ReflexNextgen/Protocol
+[submodule "replaymod"]
+	path = replaymod
+	url = https://github.com/ReflexNextgen/ReplayMod

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import com.replaymod.render.hooks.EntityRendererHandler;
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.internal.buffer.FloatBuffer;
@@ -254,7 +256,8 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 																												// f9,
 																												// 0.0625
 		boolean flag = !entitylivingbase.isInvisible();
-		boolean flag1 = !flag && !entitylivingbase.isInvisibleToPlayer(Minecraft.getMinecraft().thePlayer);
+		boolean flag1 = !flag && !ReplayHooks.isCamera()
+				&& !entitylivingbase.isInvisibleToPlayer(Minecraft.getMinecraft().thePlayer);
 		if (flag || flag1) {
 			if (!this.bindEntityTexture(entitylivingbase)) {
 				return;
@@ -505,6 +508,9 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 
 	protected boolean canRenderName(T entitylivingbase) {
 		EntityPlayerSP entityplayersp = Minecraft.getMinecraft().thePlayer;
+		if (EntityRendererHandler.hideNames() || ReplayHooks.isCamera() && entitylivingbase.isInvisible()) {
+			return false;
+		}
 		if (entitylivingbase instanceof EntityPlayer && entitylivingbase != entityplayersp) {
 			Team team = entitylivingbase.getTeam();
 			Team team1 = entityplayersp.getTeam();

@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.sp.socket;
 
+import com.replaymod.eagler.ReplayHooks;
 import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.lax1dude.eaglercraft.v1_8.netty.Unpooled;
@@ -75,6 +76,7 @@ public class NetHandlerSingleplayerLogin implements INetHandlerLoginClient {
 		NetHandlerPlayClient netHandler = new NetHandlerPlayClient(this.mc, this.previousGuiScreen, this.networkManager,
 				var1.getProfile(), mp);
 		this.networkManager.setNetHandler(netHandler);
+		ReplayHooks.connected(this.networkManager);
 		byte[] b = UpdateService.getClientSignatureData();
 		if(b != null) {
 			this.networkManager.sendPacket(new C17PacketCustomPayload("EAG|MyUpdCert-1.8",

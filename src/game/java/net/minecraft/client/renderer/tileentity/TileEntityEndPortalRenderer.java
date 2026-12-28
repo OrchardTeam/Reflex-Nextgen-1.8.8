@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.internal.buffer.FloatBuffer;
@@ -128,7 +129,7 @@ public class TileEntityEndPortalRenderer extends TileEntitySpecialRenderer<TileE
 			GlStateManager.matrixMode(GL_TEXTURE);
 			GlStateManager.pushMatrix();
 			GlStateManager.loadIdentity();
-			GlStateManager.translate(0.0F, (float) (Minecraft.getSystemTime() % 700000L) / 700000.0F, 0.0F);
+			GlStateManager.translate(0.0F, (float) (ReplayHooks.time() % 700000L) / 700000.0F, 0.0F);
 			GlStateManager.scale(f5, f5, f5);
 			GlStateManager.translate(0.5F, 0.5F, 0.0F);
 			GlStateManager.rotate((float) (i * i * 4321 + i * 9) * 2.0F, 0.0F, 0.0F, 1.0F);

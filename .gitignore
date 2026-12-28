@@ -17,3 +17,6 @@ bin
 
 .idea/
 *.temp
+
+/desktopRuntime/resources/assets/replaymod
+/desktopRuntime/resources/assets/jgui

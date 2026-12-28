@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.util.ArrayList;
@@ -169,14 +170,14 @@ public class GuiIngame extends Gui {
 
 		if (this.mc.playerController.isSpectator()) {
 			this.spectatorGui.renderTooltip(scaledresolution, partialTicks);
-		} else {
+		} else if (!ReplayHooks.isCamera()) {
 			this.renderTooltip(scaledresolution, partialTicks);
 		}
 
 		this.mc.getTextureManager().bindTexture(icons);
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 		this.renderBossHealth();
-		if (this.mc.playerController.shouldDrawHUD()) {
+		if (this.mc.playerController.shouldDrawHUD() && !ReplayHooks.isCamera()) {
 			this.renderPlayerStats(scaledresolution);
 		}
 
@@ -185,13 +186,13 @@ public class GuiIngame extends Gui {
 		int k1 = i / 2 - 91;
 		if (this.mc.thePlayer.isRidingHorse()) {
 			this.renderHorseJumpBar(scaledresolution, k1);
-		} else if (this.mc.playerController.gameIsSurvivalOrAdventure()) {
+		} else if (this.mc.playerController.gameIsSurvivalOrAdventure() && !ReplayHooks.isCamera()) {
 			this.renderExpBar(scaledresolution, k1);
 		}
 
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.disableBlend();
-		if (this.mc.gameSettings.heldItemTooltips && !this.mc.playerController.isSpectator()) {
+		if (this.mc.gameSettings.heldItemTooltips && !ReplayHooks.isCamera() && !this.mc.playerController.isSpectator()) {
 			this.func_181551_a(scaledresolution);
 		} else if (this.mc.thePlayer.isSpectator()) {
 			this.spectatorGui.func_175263_a(scaledresolution);
@@ -344,7 +345,7 @@ public class GuiIngame extends Gui {
 	}
 
 	public void renderGameOverlayCrosshairs(int scaledResWidth, int scaledResHeight) {
-		if (this.showCrosshair()) {
+		if (this.showCrosshair() && !ReplayHooks.crosshair()) {
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			this.mc.getTextureManager().bindTexture(icons);
 			GlStateManager.enableBlend();

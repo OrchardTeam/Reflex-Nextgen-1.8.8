@@ -1,9 +1,11 @@
 package net.minecraft.client.renderer.entity;
 
+import com.replaymod.eagler.ReplayHooks;
 import net.lax1dude.eaglercraft.v1_8.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.culling.ICamera;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.util.MathHelper;
@@ -34,6 +36,10 @@ public class RenderArrow extends Render<EntityArrow> {
 
 	public RenderArrow(RenderManager renderManagerIn) {
 		super(renderManagerIn);
+	}
+
+	public boolean shouldRender(EntityArrow entity, ICamera camera, double camX, double camY, double camZ) {
+		return ReplayHooks.isReplay() || super.shouldRender(entity, camera, camX, camY, camZ);
 	}
 
 	/**+

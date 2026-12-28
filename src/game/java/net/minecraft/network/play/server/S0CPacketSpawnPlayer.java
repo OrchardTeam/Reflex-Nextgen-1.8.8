@@ -42,7 +42,7 @@ public class S0CPacketSpawnPlayer implements Packet<INetHandlerPlayClient> {
 	private byte yaw;
 	private byte pitch;
 	private int currentItem;
-	private DataWatcher watcher;
+	public DataWatcher watcher;
 	private List<DataWatcher.WatchableObject> field_148958_j;
 
 	public S0CPacketSpawnPlayer() {

@@ -1,5 +1,6 @@
 package net.minecraft.client.particle;
 
+import com.replaymod.render.hooks.EntityRendererHandler;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.util.ArrayList;
@@ -318,7 +319,7 @@ public class EffectRenderer {
 							if (acceleratedParticleRenderer == null
 									|| !entityfx.renderAccelerated(acceleratedParticleRenderer, entityIn, partialTicks,
 											f, f4, f1, f2, f3)) {
-								entityfx.renderParticle(worldrenderer, entityIn, partialTicks, f, f4, f1, f2, f3);
+								EntityRendererHandler.renderParticle(entityfx, worldrenderer, entityIn, partialTicks, f, f4, f1, f2, f3);
 								legacyRenderingHasOccured = true;
 							}
 						} catch (Throwable throwable) {
@@ -376,7 +377,7 @@ public class EffectRenderer {
 
 				for (int j = 0; j < list.size(); ++j) {
 					EntityFX entityfx = (EntityFX) list.get(j);
-					entityfx.renderParticle(worldrenderer, entityIn, parFloat1, f1, f5, f2, f3, f4);
+					EntityRendererHandler.renderParticle(entityfx, worldrenderer, entityIn, parFloat1, f1, f5, f2, f3, f4);
 				}
 			}
 		}

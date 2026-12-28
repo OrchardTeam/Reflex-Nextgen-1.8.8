@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import static net.lax1dude.eaglercraft.v1_8.internal.PlatformOpenGL._wglBindFramebuffer;
@@ -241,7 +242,7 @@ public class Minecraft implements IThreadListener {
 	public int displayHeight;
 	public float displayDPI;
 	private boolean field_181541_X = false;
-	private Timer timer = new Timer(20.0F);
+	public Timer timer = new Timer(20.0F);
 	public WorldClient theWorld;
 	public RenderGlobal renderGlobal;
 	private RenderManager renderManager;
@@ -280,12 +281,16 @@ public class Minecraft implements IThreadListener {
 	long field_181543_z = EagRuntime.nanoTime();
 	private final boolean jvm64bit;
 	private EaglercraftNetworkManager myNetworkManager;
+
+	public void setConnection(EaglercraftNetworkManager manager) {
+		this.myNetworkManager = manager;
+	}
 	private boolean integratedServerIsRunning;
 	/**+
 	 * Keeps track of how long the debug crash keycombo (F3+C) has
 	 * been pressed for, in order to crash after 10 seconds.
 	 */
-	private long debugCrashKeyPressTime = -1L;
+	public long debugCrashKeyPressTime = -1L;
 	private IReloadableResourceManager mcResourceManager;
 	private final IMetadataSerializer metadataSerializer_ = new IMetadataSerializer();
 	private final List<IResourcePack> defaultResourcePacks = Lists.newArrayList();
@@ -565,6 +570,7 @@ public class Minecraft implements IThreadListener {
 
 		//Minecraft.startGame() hook, runs after the game has finished loading everything
 		Reflex.INSTANCE.init();
+		ReplayHooks.start();
 		Loading.done();
 	}
 
@@ -702,6 +708,8 @@ public class Minecraft implements IThreadListener {
 		} else if (guiScreenIn == null && this.thePlayer.getHealth() <= 0.0F) {
 			guiScreenIn = new GuiGameOver();
 		}
+
+		guiScreenIn = ReplayHooks.guiOpen(guiScreenIn);
 
 		if (guiScreenIn instanceof GuiMainMenu && !(guiScreenIn instanceof MainMenu) && !this.isDemo()) {
 			guiScreenIn = new MainMenu();
@@ -846,9 +854,11 @@ public class Minecraft implements IThreadListener {
 			this.gameSettings.thirdPersonView = 0;
 		}
 
+		ReplayHooks.renderTick(true, this.timer.renderPartialTicks);
 		if (!this.skipRenderWorld) {
 			this.entityRenderer.func_181560_a(this.timer.renderPartialTicks, i);
 		}
+		ReplayHooks.renderTick(false, this.timer.renderPartialTicks);
 
 		this.guiAchievement.updateAchievementWindow();
 		this.touchOverlayRenderer.render(displayWidth, displayHeight, scaledResolution);
@@ -1131,6 +1141,7 @@ public class Minecraft implements IThreadListener {
 	 * Runs the current tick.
 	 */
 	public void runTick() throws IOException {
+		ReplayHooks.clientTick(true);
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
 		}
@@ -1392,6 +1403,7 @@ public class Minecraft implements IThreadListener {
 				}
 
 				this.dispatchKeypresses();
+				ReplayHooks.keyInput();
 				if (Keyboard.getEventKeyState()) {
 					if (EaglerDeferredPipeline.instance != null) {
 						if (k == 62) {
@@ -1738,6 +1750,7 @@ public class Minecraft implements IThreadListener {
 		}
 
 		this.systemTime = getSystemTime();
+		ReplayHooks.clientTick(false);
 	}
 
 	private long placeTouchStartTime = -1l;
@@ -1812,6 +1825,7 @@ public class Minecraft implements IThreadListener {
 	 */
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
 		this.loadWorld((WorldClient) null);
+		ReplayHooks.setWorldName(worldName);
 		renderManager.setEnableFNAWSkins(this.gameSettings.enableFNAWSkins);
 		SingleplayerServerController.launchEaglercraftServer(folderName, gameSettings.difficulty.getDifficultyId(),
 				Math.max(gameSettings.renderDistanceChunks, 2), worldSettingsIn);
@@ -2325,7 +2339,7 @@ public class Minecraft implements IThreadListener {
 			if (!(this.currentScreen instanceof GuiControls)
 					|| ((GuiControls) this.currentScreen).time <= getSystemTime() - 20L) {
 				if (Keyboard.getEventKeyState()) {
-					if (i == this.gameSettings.keyBindScreenshot.getKeyCode()) {
+					if (i == this.gameSettings.keyBindScreenshot.getKeyCode() && !ReplayHooks.isReplay()) {
 						this.ingameGUI.getChatGUI().printChatMessage(ScreenShotHelper.saveScreenshot());
 					}
 				}

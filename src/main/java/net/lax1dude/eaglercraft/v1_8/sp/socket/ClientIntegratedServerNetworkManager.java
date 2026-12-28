@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.sp.socket;
 
+import com.replaymod.eagler.ReplayHooks;
 import java.io.IOException;
 import java.util.LinkedList;
 import java.util.List;
@@ -104,6 +105,8 @@ public class ClientIntegratedServerNetworkManager extends EaglercraftNetworkMana
 					throw new IOException("Failed to read packet type '" + pkt.getClass().getSimpleName() + "'", t);
 				}
 				
+				ReplayHooks.received(pkt, next, 0);
+
 				try {
 					pkt.processPacket(nethandler);
 				}catch(Throwable t) {

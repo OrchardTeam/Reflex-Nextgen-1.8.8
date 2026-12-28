@@ -5,6 +5,7 @@
 
 package reflex.client.feature.gui.mainmenu;
 
+import com.replaymod.eagler.ReplayHooks;
 import java.io.IOException;
 
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
@@ -37,7 +38,7 @@ import velour.v2.theme.Style;
 public class MainMenu extends GuiMainMenu {
     private static final Font FONT = new Font("inter", 8, 2.91);
 
-    private static final String[] NAMES = { "Singleplayer", "Multiplayer", "Open Mods", "Settings" };
+    private static final String[] NAMES = { "Singleplayer", "Multiplayer", "Replays", "Open Mods", "Settings" };
     private static final int WIDE = 160;
     private static final int TALL = 20;
     private static final int GAP = 3;
@@ -157,11 +158,11 @@ public class MainMenu extends GuiMainMenu {
         if (index == NEWS) {
             return 4;
         }
-        return width / 2 - WIDE / 2 + (index == 3 ? WIDE - (WIDE - GAP) / 2 : 0);
+        return width / 2 - WIDE / 2 + (index == 4 ? WIDE - (WIDE - GAP) / 2 : 0);
     }
 
     private int boxY(int index) {
-        return index < PROFILE ? height / 2 - 16 + (TALL + GAP) * Math.min(index, 2) : 6;
+        return index < PROFILE ? height / 2 - 27 + (TALL + GAP) * Math.min(index, 3) : 6;
     }
 
     private int boxWidth(int index) {
@@ -171,7 +172,7 @@ public class MainMenu extends GuiMainMenu {
         if (index == NEWS) {
             return WhatsNew.width();
         }
-        return index < 2 ? WIDE : (WIDE - GAP) / 2;
+        return index < 3 ? WIDE : (WIDE - GAP) / 2;
     }
 
     private int boxHeight(int index) {
@@ -243,8 +244,10 @@ public class MainMenu extends GuiMainMenu {
                     || EagRuntime.getConfiguration().isForceProfanityFilter();
             mc.displayGuiScreen(warned ? servers : new GuiScreenContentWarning(servers));
         } else if (index == 2) {
-            Reflex.INSTANCE.openMods();
+            ReplayHooks.openViewer();
         } else if (index == 3) {
+            Reflex.INSTANCE.openMods();
+        } else if (index == 4) {
             mc.displayGuiScreen(new GuiOptions(this, mc.gameSettings));
         } else if (index == PROFILE) {
             mc.displayGuiScreen(new GuiScreenEditProfile(this));

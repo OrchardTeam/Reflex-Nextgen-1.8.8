@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import com.replaymod.render.hooks.EntityRendererHandler;
+import com.replaymod.eagler.ReplayHooks;
 import java.util.Map;
 
 import com.google.common.collect.Maps;
@@ -40,6 +42,7 @@ import net.minecraft.client.settings.GameSettings;
 import net.minecraft.crash.CrashReport;
 import net.minecraft.crash.CrashReportCategory;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.EntityLeashKnot;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.EntityMinecartMobSpawner;
@@ -292,6 +295,12 @@ public class RenderManager {
 				+ (livingPlayerIn.posY - livingPlayerIn.lastTickPosY) * (double) partialTicks;
 		this.viewerPosZ = livingPlayerIn.lastTickPosZ
 				+ (livingPlayerIn.posZ - livingPlayerIn.lastTickPosZ) * (double) partialTicks;
+
+		if (livingPlayerIn instanceof EntityAnimal) {
+			EntityAnimal animal = (EntityAnimal) livingPlayerIn;
+			this.playerViewY = animal.prevRotationYawHead
+					+ (animal.rotationYawHead - animal.prevRotationYawHead) * partialTicks;
+		}
 	}
 
 	public void setPlayerViewY(float playerViewYIn) {
@@ -319,6 +328,9 @@ public class RenderManager {
 	}
 
 	public boolean shouldRender(Entity entityIn, ICamera camera, double camX, double camY, double camZ) {
+		if (ReplayHooks.isHidden(entityIn)) {
+			return false;
+		}
 		Render render = this.getEntityRenderObject(entityIn);
 		return render != null && render.shouldRender(entityIn, camera, camX, camY, camZ);
 	}
@@ -394,6 +406,10 @@ public class RenderManager {
 
 	public boolean doRenderEntity(Entity entity, double x, double y, double z, float entityYaw, float partialTicks,
 			boolean parFlag) {
+		if (EntityRendererHandler.isOmnidirectional()) {
+			this.playerViewX = (float) Math.toDegrees(-Math.atan2(y, Math.sqrt(x * x + z * z)));
+			this.playerViewY = (float) Math.toDegrees(-Math.atan2(x, z));
+		}
 		Render render = null;
 
 		try {

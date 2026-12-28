@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -45,6 +46,9 @@ public class GuiSpectator extends Gui implements ISpectatorMenuRecipient {
 	}
 
 	public void func_175260_a(int parInt1) {
+		if (ReplayHooks.isCamera()) {
+			return;
+		}
 		this.field_175270_h = Minecraft.getSystemTime();
 		if (this.field_175271_i != null) {
 			this.field_175271_i.func_178644_b(parInt1);

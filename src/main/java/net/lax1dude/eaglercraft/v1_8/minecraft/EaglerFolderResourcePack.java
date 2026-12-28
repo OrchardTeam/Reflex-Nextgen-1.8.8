@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.minecraft;
 
+import com.replaymod.eagler.ResourcePacks;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -405,6 +406,7 @@ public class EaglerFolderResourcePack extends AbstractResourcePack {
 						deleteResourcePack(SERVER_RESOURCE_PACKS, lst.get(i).resourcePackFile);
 					}
 				}
+				ResourcePacks.downloaded(hash, arr);
 				loading.run();
 				try {
 					cb.accept(importResourcePack(hash, SERVER_RESOURCE_PACKS, arr));

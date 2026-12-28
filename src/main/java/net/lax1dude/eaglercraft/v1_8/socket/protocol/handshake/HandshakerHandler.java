@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.socket.protocol.handshake;
 
+import com.replaymod.eagler.ReplayHooks;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -312,6 +313,7 @@ public class HandshakerHandler {
 			networkManager.setConnectionState(EnumConnectionState.PLAY);
 			new NetHandlerPlayClient(this.mc, ret, networkManager, this.mc.getSession().getProfile(),
 					GamePluginMessageProtocol.getByVersion(handshaker.getVersion()));
+			ReplayHooks.connected(networkManager);
 		}
 	}
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.entity;
 
+import com.replaymod.eagler.ReplayHooks;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftVersion;
 import net.lax1dude.eaglercraft.v1_8.sp.lan.LANClientNetworkManager;
 import net.lax1dude.eaglercraft.v1_8.sp.socket.ClientIntegratedServerNetworkManager;
@@ -150,6 +151,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 			} else {
 				this.onUpdateWalkingPlayer();
 			}
+			ReplayHooks.playerTick(this);
 
 		}
 	}

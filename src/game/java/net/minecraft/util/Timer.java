@@ -24,8 +24,8 @@ import net.minecraft.client.Minecraft;
  * 
  */
 public class Timer {
-	float ticksPerSecond;
-	private double lastHRTime;
+	public float ticksPerSecond;
+	public double lastHRTime;
 	public int elapsedTicks;
 	public float renderPartialTicks;
 	/**+
@@ -34,14 +34,14 @@ public class Timer {
 	 */
 	public float timerSpeed = 1.0F;
 	public float elapsedPartialTicks;
-	private long lastSyncSysClock;
-	private long lastSyncHRClock;
-	private long field_74285_i;
+	public long lastSyncSysClock;
+	public long lastSyncHRClock;
+	public long field_74285_i;
 	/**+
 	 * A ratio used to sync the high-resolution clock to the system
 	 * clock, updated once per second
 	 */
-	private double timeSyncAdjustment = 1.0D;
+	public double timeSyncAdjustment = 1.0D;
 
 	public Timer(float parFloat1) {
 		this.ticksPerSecond = parFloat1;

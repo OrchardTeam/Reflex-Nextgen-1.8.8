@@ -18,7 +18,8 @@ java {
 sourceSets {
 	named("main") {
 		java.srcDirs(
-			"../src/wasm-gc-teavm/java"
+			"../src/wasm-gc-teavm/java",
+			"../replaymod/src/wasm/java"
 		)
 		resources.srcDirs(
 			"../src/teavm/resources"

@@ -1,5 +1,6 @@
 package net.minecraft.client.multiplayer;
 
+import com.replaymod.eagler.ReplayHooks;
 import java.io.IOException;
 
 import net.lax1dude.eaglercraft.v1_8.ClientUUIDLoadingCache;
@@ -94,6 +95,9 @@ public class PlayerControllerMP {
 	 * None
 	 */
 	public boolean isSpectator() {
+		if (ReplayHooks.isCamera()) {
+			return this.mc.thePlayer.isSpectator();
+		}
 		return this.currentGameType == WorldSettings.GameType.SPECTATOR;
 	}
 
@@ -419,6 +423,9 @@ public class PlayerControllerMP {
 	}
 
 	public EntityPlayerSP func_178892_a(World worldIn, StatFileWriter statWriter) {
+		if (ReplayHooks.isReplay()) {
+			return ReplayHooks.createCamera(this.mc, worldIn, this.netClientHandler, statWriter);
+		}
 		return new EntityPlayerSP(this.mc, worldIn, this.netClientHandler, statWriter);
 	}
 

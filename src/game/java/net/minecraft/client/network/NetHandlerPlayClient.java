@@ -1,5 +1,7 @@
 package net.minecraft.client.network;
 
+import com.replaymod.eagler.ReplayHooks;
+import com.replaymod.eagler.Skins;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
@@ -299,6 +301,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * NetHandlerPlayClient
 	 */
 	public void cleanup() {
+		ReplayHooks.disconnected();
 		this.clientWorldController = null;
 		this.textureCache.destroy();
 		this.notifManager.destroy();
@@ -321,7 +324,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	}
 
 	public void sendEaglerMessage(GameMessagePacket packet) {
-		eaglerMessageController.sendPacket(packet);
+		if (!Skins.request(this, packet)) {
+			eaglerMessageController.sendPacket(packet);
+		}
 	}
 
 	public boolean webViewSendHandler(GameMessagePacket pkt) {
@@ -361,6 +366,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		this.gameController.gameSettings.sendSettingsToServer();
 		this.netManager.sendPacket(new C17PacketCustomPayload("MC|Brand",
 				(new PacketBuffer(Unpooled.buffer())).writeString(ClientBrandRetriever.getClientModName())));
+		ReplayHooks.joined(this.netManager);
 		if (VoiceClientController.isClientSupported()) {
 			if (netManager.getServerCapabilities().hasCapability(StandardCaps.VOICE, 0)) {
 				VoiceClientController.initializeVoiceClient(this::sendEaglerMessage,
@@ -1047,6 +1053,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
 		this.gameController.setDimensionAndSpawnPlayer(packetIn.getDimensionID());
 		this.gameController.playerController.setGameType(packetIn.getGameType());
+		ReplayHooks.respawned();
 	}
 
 	/**+
@@ -1470,6 +1477,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	}
 
 	public void handlePlayerListItem(S38PacketPlayerListItem packetIn) {
+		ReplayHooks.playerList(packetIn, this.playerInfoMap);
 		List<AddPlayerData> lst = packetIn.func_179767_a();
 		for (int i = 0, l = lst.size(); i < l; ++i) {
 			S38PacketPlayerListItem.AddPlayerData s38packetplayerlistitem$addplayerdata = lst.get(i);

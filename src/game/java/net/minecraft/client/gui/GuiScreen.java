@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.io.IOException;
@@ -484,7 +485,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 				if (guibutton.mousePressed(this.mc, parInt1, parInt2)) {
 					this.selectedButton = guibutton;
 					guibutton.playPressSound(this.mc.getSoundHandler());
-					this.actionPerformed(guibutton);
+					if (!ReplayHooks.guiAction(this, guibutton, this.buttonList)) {
+						this.actionPerformed(guibutton);
+					}
 				}
 			}
 		}
@@ -529,8 +532,10 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 		this.fontRendererObj = mc.fontRendererObj;
 		this.width = width;
 		this.height = height;
+		ReplayHooks.guiInit(this, this.buttonList, true);
 		this.buttonList.clear();
 		this.initGui();
+		ReplayHooks.guiInit(this, this.buttonList, false);
 	}
 
 	/**+
@@ -554,7 +559,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 		if (Mouse.isCreated()) {
 			while (Mouse.next()) {
-				if (noTouch) {
+				if (noTouch && !ReplayHooks.guiMouse(this)) {
 					this.handleMouseInput();
 				}
 			}
@@ -562,7 +567,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 
 		if (Keyboard.isCreated()) {
 			while (Keyboard.next()) {
-				this.handleKeyboardInput();
+				if (!ReplayHooks.guiKeyboard(this)) {
+					this.handleKeyboardInput();
+				}
 			}
 		}
 

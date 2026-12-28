@@ -135,7 +135,7 @@ public class GameSettings {
 	public float chatHeightFocused = 1.0F;
 	public boolean showInventoryAchievementHint = true;
 	public int mipmapLevels = 4;
-	private Map<SoundCategory, Float> mapSoundLevels = Maps.newEnumMap(SoundCategory.class);
+	public Map<SoundCategory, Float> mapSoundLevels = Maps.newEnumMap(SoundCategory.class);
 	public boolean field_181150_U = true;
 	public boolean field_181151_V = true;
 	public KeyBinding keyBindForward = new KeyBinding("key.forward", 17, "key.categories.movement");

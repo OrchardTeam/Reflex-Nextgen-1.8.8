@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.util.List;
@@ -265,14 +266,14 @@ public class RenderItem implements IResourceManagerReloadListener {
 		GlStateManager.matrixMode(GL_TEXTURE);
 		GlStateManager.pushMatrix();
 		GlStateManager.scale(8.0F, 8.0F, 8.0F);
-		float f = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F / 8.0F;
+		float f = (float) (ReplayHooks.time() % 3000L) / 3000.0F / 8.0F;
 		GlStateManager.translate(f, 0.0F, 0.0F);
 		GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
 		this.renderModel(model, -8372020);
 		GlStateManager.popMatrix();
 		GlStateManager.pushMatrix();
 		GlStateManager.scale(8.0F, 8.0F, 8.0F);
-		float f1 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F / 8.0F;
+		float f1 = (float) (ReplayHooks.time() % 4873L) / 4873.0F / 8.0F;
 		GlStateManager.translate(-f1, 0.0F, 0.0F);
 		GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
 		this.renderModel(model, -8372020);

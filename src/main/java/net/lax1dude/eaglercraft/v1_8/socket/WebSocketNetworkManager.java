@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.socket;
 
+import com.replaymod.eagler.ReplayHooks;
 import java.io.IOException;
 import java.util.List;
 
@@ -98,6 +99,8 @@ public class WebSocketNetworkManager extends EaglercraftNetworkManager {
 					throw new IOException("Failed to read packet type '" + pkt.getClass().getSimpleName() + "'", t);
 				}
 				
+				ReplayHooks.received(pkt, asByteArray, 0);
+
 				try {
 					pkt.processPacket(nethandler);
 				}catch(Throwable t) {

@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.sp.lan;
 
+import com.replaymod.eagler.ReplayHooks;
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 import net.lax1dude.eaglercraft.v1_8.EagUtils;
 import net.lax1dude.eaglercraft.v1_8.EaglerZLIB;
@@ -392,6 +393,8 @@ public class LANClientNetworkManager extends EaglercraftNetworkManager {
 				}catch(Throwable t) {
 					throw new IOException("Failed to read packet type '" + pkt.getClass().getSimpleName() + "'", t);
 				}
+
+				ReplayHooks.received(pkt, fullData, off);
 
 				try {
 					pkt.processPacket(nethandler);

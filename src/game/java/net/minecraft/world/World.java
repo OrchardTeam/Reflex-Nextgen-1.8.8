@@ -947,7 +947,7 @@ public abstract class World implements IBlockAccess {
 
 	}
 
-	protected void onEntityRemoved(Entity entityIn) {
+	public void onEntityRemoved(Entity entityIn) {
 		for (int i = 0; i < this.worldAccesses.size(); ++i) {
 			((IWorldAccess) this.worldAccesses.get(i)).onEntityRemoved(entityIn);
 		}

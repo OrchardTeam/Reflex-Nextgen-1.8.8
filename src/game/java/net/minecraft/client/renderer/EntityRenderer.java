@@ -1,5 +1,8 @@
 package net.minecraft.client.renderer;
 
+import com.replaymod.render.hooks.EntityRendererHandler;
+import com.replaymod.render.hooks.ODSShader;
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.internal.buffer.FloatBuffer;
@@ -165,7 +168,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	private final DynamicTexture lightmapTexture;
 	private final int[] lightmapColors;
 	private final ResourceLocation locationLightMap;
-	private boolean lightmapUpdateNeeded;
+	public boolean lightmapUpdateNeeded;
 	private float torchFlickerX;
 	private float torchFlickerDX;
 	private int rainSoundCounter;
@@ -572,6 +575,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 
 		if (!this.mc.gameSettings.debugCamEnable) {
+			GlStateManager.rotate(ReplayHooks.roll(), 0.0F, 0.0F, 1.0F);
 			GlStateManager.rotate(
 					entity.prevRotationPitch + (entity.rotationPitch - entity.prevRotationPitch) * partialTicks, 1.0F,
 					0.0F, 0.0F);
@@ -605,6 +609,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (this.mc.gameSettings.anaglyph) {
 			GlStateManager.translate((float) (-(pass * 2 - 1)) * f, 0.0F, 0.0F);
 		}
+		GlStateManager.translate(EntityRendererHandler.eye(0.07F), 0.0F, 0.0F);
 
 		if (this.cameraZoom != 1.0D) {
 			GlStateManager.translate((float) this.cameraYaw, (float) (-this.cameraPitch), 0.0F);
@@ -612,14 +617,15 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 
 		float farPlane = this.farPlaneDistance * 2.0f * MathHelper.SQRT_2;
-		GlStateManager.gluPerspective(currentProjMatrixFOV = this.getFOVModifier(partialTicks, true),
-				(float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, farPlane);
+		GlStateManager.gluPerspective(currentProjMatrixFOV = EntityRendererHandler.fov(this.getFOVModifier(partialTicks, true)),
+				EntityRendererHandler.aspect((float) this.mc.displayWidth / (float) this.mc.displayHeight), 0.05F, farPlane);
 		DeferredStateManager.setGBufferNearFarPlanes(0.05f, farPlane);
 		GlStateManager.matrixMode(GL_MODELVIEW);
 		GlStateManager.loadIdentity();
 		if (this.mc.gameSettings.anaglyph) {
 			GlStateManager.translate((float) (pass * 2 - 1) * 0.1F, 0.0F, 0.0F);
 		}
+		GlStateManager.translate(EntityRendererHandler.eye(0.1F), 0.0F, 0.0F);
 
 		this.hurtCameraEffect(partialTicks);
 		if (this.mc.gameSettings.viewBobbing) {
@@ -641,7 +647,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.rotate(-((float) this.rendererUpdateCount + partialTicks) * (float) b0, 0.0F, 1.0F, 1.0F);
 		}
 
+		EntityRendererHandler.beforeCamera();
 		this.orientCamera(partialTicks);
+		EntityRendererHandler.afterCamera();
 		if (this.debugView) {
 			switch (this.debugViewDirection) {
 			case 0:
@@ -667,7 +675,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 * Render player hand
 	 */
 	private void renderHand(float partialTicks, int xOffset) {
-		if (!this.debugView) {
+		if (!this.debugView && !EntityRendererHandler.isOmnidirectional()) {
 			if (DynamicLightsStateManager.isInDynamicLightsPass()) {
 				DynamicLightsStateManager.reportForwardRenderObjectPosition2(0.0f, 0.0f, 0.0f);
 			}
@@ -695,7 +703,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			boolean flag = this.mc.getRenderViewEntity() instanceof EntityLivingBase
 					&& ((EntityLivingBase) this.mc.getRenderViewEntity()).isPlayerSleeping();
 			if (this.mc.gameSettings.thirdPersonView == 0 && !flag && !this.mc.gameSettings.hideGUI
-					&& !this.mc.playerController.isSpectator()) {
+					&& !this.mc.playerController.isSpectator() && !ReplayHooks.hand()) {
 				this.enableLightmap();
 				this.itemRenderer.renderItemInFirstPerson(partialTicks);
 				this.disableLightmap();
@@ -1002,6 +1010,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					GlStateManager.depthMask(true);
 					GlStateManager.enableDepth();
 					GlStateManager.disableBlend();
+					ReplayHooks.overlayDone(parFloat1, scaledresolution);
 					if (this.mc.gameSettings.hudPlayer) { // give the player model HUD good fps
 						this.mc.ingameGUI.drawEaglerPlayerOverlay(l - 3,
 								3 + this.mc.ingameGUI.overlayDebug.playerOffset, parFloat1);
@@ -1042,6 +1051,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					}
 					ff[0] = f;
 					this.mc.currentScreen.drawScreen(mx, my, parFloat1);
+					ReplayHooks.guiDraw(this.mc.currentScreen, mx, my, parFloat1);
 					if (f != 1.0f) {
 						GlStateManager.popMatrix();
 					}
@@ -1088,6 +1098,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	}
 
 	private boolean isDrawBlockOutline() {
+		if (EntityRendererHandler.isExporting()) {
+			return false;
+		}
 		if (!this.drawBlockOutline) {
 			return false;
 		} else {
@@ -1146,7 +1159,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		FreelookModule.startCamera(this.mc.getRenderViewEntity());
 
 		boolean fxaa = !this.mc.gameSettings.shaders
-				&& ((this.mc.gameSettings.fxaa == 0 && this.mc.gameSettings.fancyGraphics)
+				&& !EntityRendererHandler.isExporting() && ((this.mc.gameSettings.fxaa == 0 && this.mc.gameSettings.fancyGraphics)
 						|| this.mc.gameSettings.fxaa == 1);
 		if (fxaa) {
 			EffectPipelineFXAA.begin(this.mc.displayWidth, this.mc.displayHeight);
@@ -1192,7 +1205,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				}
 				mc.effectRenderer.acceleratedParticleRenderer = EffectRenderer.vanillaAcceleratedParticleRenderer;
 			} else {
-				mc.effectRenderer.acceleratedParticleRenderer = EaglercraftGPU.checkInstancingCapable()
+				mc.effectRenderer.acceleratedParticleRenderer = EaglercraftGPU.checkInstancingCapable() && !ODSShader.isActive()
 						? EffectRenderer.vanillaAcceleratedParticleRenderer
 						: null;
 				if (dlights) {
@@ -1241,14 +1254,18 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.setupFog(-1, partialTicks);
 			GlStateManager.matrixMode(GL_PROJECTION);
 			GlStateManager.loadIdentity();
-			float vigg = this.getFOVModifier(partialTicks, true);
-			GlStateManager.gluPerspective(vigg, (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F,
+			float vigg = EntityRendererHandler.fov(this.getFOVModifier(partialTicks, true));
+			GlStateManager.gluPerspective(vigg, EntityRendererHandler.aspect((float) this.mc.displayWidth / (float) this.mc.displayHeight), 0.05F,
 					this.farPlaneDistance * 4.0F);
 			GlStateManager.matrixMode(GL_MODELVIEW);
-			renderglobal.renderSky(partialTicks, pass);
+			if (EntityRendererHandler.chromaKey() != null) {
+				EntityRendererHandler.clearChromaKey();
+			} else {
+				renderglobal.renderSky(partialTicks, pass);
+			}
 			GlStateManager.matrixMode(GL_PROJECTION);
 			GlStateManager.loadIdentity();
-			GlStateManager.gluPerspective(vigg, (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F,
+			GlStateManager.gluPerspective(vigg, EntityRendererHandler.aspect((float) this.mc.displayWidth / (float) this.mc.displayHeight), 0.05F,
 					this.farPlaneDistance * MathHelper.SQRT_2);
 			GlStateManager.matrixMode(GL_MODELVIEW);
 		}
@@ -1367,7 +1384,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.renderCloudsCheck(renderglobal, partialTicks, pass);
 		}
   		//motion blur hooks
-		MotionBlurModule.blur();
+		if (!EntityRendererHandler.isExporting()) {
+			MotionBlurModule.blur();
+		}
+		ReplayHooks.afterWorld(partialTicks);
 
 		if (this.renderHand) {
 			GlStateManager.clear(GL_DEPTH_BUFFER_BIT);
@@ -1395,8 +1415,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (this.mc.gameSettings.func_181147_e() != 0) {
 			GlStateManager.matrixMode(GL_PROJECTION);
 			GlStateManager.loadIdentity();
-			GlStateManager.gluPerspective(this.getFOVModifier(partialTicks, true),
-					(float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * 4.0F);
+			GlStateManager.gluPerspective(EntityRendererHandler.fov(this.getFOVModifier(partialTicks, true)),
+					EntityRendererHandler.aspect((float) this.mc.displayWidth / (float) this.mc.displayHeight), 0.05F, this.farPlaneDistance * 4.0F);
 			GlStateManager.matrixMode(GL_MODELVIEW);
 			GlStateManager.pushMatrix();
 			this.setupFog(0, partialTicks);
@@ -1406,8 +1426,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.popMatrix();
 			GlStateManager.matrixMode(GL_PROJECTION);
 			GlStateManager.loadIdentity();
-			GlStateManager.gluPerspective(this.getFOVModifier(partialTicks, true),
-					(float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F,
+			GlStateManager.gluPerspective(EntityRendererHandler.fov(this.getFOVModifier(partialTicks, true)),
+					EntityRendererHandler.aspect((float) this.mc.displayWidth / (float) this.mc.displayHeight), 0.05F,
 					this.farPlaneDistance * MathHelper.SQRT_2);
 			GlStateManager.matrixMode(GL_MODELVIEW);
 		}
@@ -1839,6 +1859,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 * is used for sky rendering.
 	 */
 	private void setupFog(int partialTicks, float parFloat1) {
+		if (EntityRendererHandler.chromaKey() != null) {
+			return;
+		}
 		Entity entity = this.mc.getRenderViewEntity();
 		boolean flag = false;
 		if (entity instanceof EntityPlayer) {

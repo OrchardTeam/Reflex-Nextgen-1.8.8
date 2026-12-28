@@ -39,7 +39,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
 	private final String keyCategory;
 	private int keyCode;
 	private boolean pressed;
-	private int pressTime;
+	public int pressTime;
 
 	public static void onTick(int keyCode) {
 		if (keyCode != 0) {

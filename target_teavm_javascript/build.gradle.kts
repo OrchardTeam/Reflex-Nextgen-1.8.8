@@ -24,7 +24,9 @@ sourceSets {
 	named("main") {
 		java.srcDirs(
 			"../src/teavm/java",
-			"../src/teavm-boot-menu/java"
+			"../src/teavm-boot-menu/java",
+			"../replaymod/src/teavm/java",
+			"../replaymod/ffmpeg/src/main/java"
 		)
 		resources.srcDirs(
 			"../src/teavm/resources"

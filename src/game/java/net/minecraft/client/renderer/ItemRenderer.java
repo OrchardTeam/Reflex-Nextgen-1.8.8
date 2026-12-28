@@ -55,16 +55,16 @@ public class ItemRenderer {
 	private static final ResourceLocation RES_MAP_BACKGROUND = new ResourceLocation("textures/map/map_background.png");
 	private static final ResourceLocation RES_UNDERWATER_OVERLAY = new ResourceLocation("textures/misc/underwater.png");
 	private final Minecraft mc;
-	private ItemStack itemToRender;
-	private float equippedProgress;
-	private float prevEquippedProgress;
+	public ItemStack itemToRender;
+	public float equippedProgress;
+	public float prevEquippedProgress;
 	private final RenderManager renderManager;
 	private final RenderItem itemRenderer;
 	/**+
 	 * The index of the currently held item (0-8, or -1 if not yet
 	 * updated)
 	 */
-	private int equippedItemSlot = -1;
+	public int equippedItemSlot = -1;
 
 	public ItemRenderer(Minecraft mcIn) {
 		this.mc = mcIn;

@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import com.replaymod.render.hooks.ChunkLoadingRenderGlobal;
+import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.util.Collection;
@@ -135,7 +137,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	private final TextureManager renderEngine;
 	private final RenderManager renderManager;
 	private WorldClient theWorld;
-	private Set<RenderChunk> chunksToUpdate = Sets.newLinkedHashSet();
+	public Set<RenderChunk> chunksToUpdate = Sets.newLinkedHashSet();
 	/**+
 	 * List of OpenGL lists for the current render pass
 	 */
@@ -174,13 +176,13 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	private double lastViewEntityPitch = Double.MIN_VALUE;
 	private double lastViewEntityYaw = Double.MIN_VALUE;
 	private float lastViewProjMatrixFOV = Float.MIN_VALUE;
-	private final ChunkUpdateManager renderDispatcher = new ChunkUpdateManager();
+	public final ChunkUpdateManager renderDispatcher = new ChunkUpdateManager();
 	private ChunkRenderContainer renderContainer;
 	private int renderDistanceChunks = -1;
 	/**+
 	 * Render entities startup counter (init value=2)
 	 */
-	private int renderEntitiesStartupCounter = 2;
+	public int renderEntitiesStartupCounter = 2;
 	private int countEntitiesTotal;
 	private int countEntitiesRendered;
 	private int countEntitiesHidden;
@@ -193,7 +195,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	private double prevRenderSortX;
 	private double prevRenderSortY;
 	private double prevRenderSortZ;
-	private boolean displayListEntitiesDirty = true;
+	public boolean displayListEntitiesDirty = true;
 	private final DeduplicatedLongQueue alfheim$lightUpdatesQueue = new DeduplicatedLongQueue(8192);
 	public final EaglerCloudRenderer cloudRenderer;
 
@@ -907,6 +909,9 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 
 	public void setupTerrain(Entity viewEntity, double partialTicks, ICamera camera, int frameCount,
 			boolean playerSpectator) {
+		if (ChunkLoadingRenderGlobal.setupTerrain(viewEntity, partialTicks, camera, playerSpectator)) {
+			return;
+		}
 		if (this.mc.gameSettings.renderDistanceChunks != this.renderDistanceChunks) {
 			this.loadRenderers();
 		}
@@ -1049,7 +1054,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 			RenderChunk renderchunk4 = renderglobal$containerlocalrenderinformation2.renderChunk;
 			if (renderchunk4.isNeedsUpdate() || set.contains(renderchunk4)) {
 				this.displayListEntitiesDirty = true;
-				if (this.mc.gameSettings.chunkFix ? this.isPositionInRenderChunkHack(blockpos1, renderchunk4)
+				if (ChunkLoadingRenderGlobal.isActive() || this.mc.gameSettings.chunkFix ? this.isPositionInRenderChunkHack(blockpos1, renderchunk4)
 						: this.isPositionInRenderChunk(blockpos, renderchunk4)) {
 					this.renderDispatcher.updateChunkNow(renderchunk4);
 					renderchunk4.setNeedsUpdate(false);
@@ -1552,6 +1557,9 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	}
 
 	public void updateChunks(long finishTimeNano) {
+		if (ChunkLoadingRenderGlobal.updateChunks()) {
+			return;
+		}
 		if (FramePacingModule.chunksCanWait()) {
 			return;
 		}
@@ -2243,6 +2251,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	}
 
 	public void sendBlockBreakProgress(int i, BlockPos blockpos, int j) {
+		ReplayHooks.blockBreak(i, blockpos, j);
 		if (j >= 0 && j < 10) {
 			DestroyBlockProgress destroyblockprogress = (DestroyBlockProgress) this.damagedBlocks
 					.get(Integer.valueOf(i));

@@ -205,7 +205,7 @@ public class WorldClient extends World {
 
 	}
 
-	protected void onEntityRemoved(Entity entity) {
+	public void onEntityRemoved(Entity entity) {
 		super.onEntityRemoved(entity);
 		boolean flag = false;
 		if (this.entityList.contains(entity)) {
@@ -223,6 +223,7 @@ public class WorldClient extends World {
 	 * Add an ID to Entity mapping to entityHashSet
 	 */
 	public void addEntityToWorld(int parInt1, Entity parEntity) {
+		parEntity.setEntityId(parInt1);
 		Entity entity = this.getEntityByID(parInt1);
 		if (entity != null) {
 			this.removeEntity(entity);

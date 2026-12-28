@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.skin_cache;
 
+import com.replaymod.eagler.Skins;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftUUID;
 import net.lax1dude.eaglercraft.v1_8.profile.DefaultCapes;
 import net.lax1dude.eaglercraft.v1_8.profile.DefaultSkins;
@@ -56,6 +57,7 @@ class PlayerTextureEntry extends SkinData {
 	}
 
 	protected void handleSkinResultPreset(int skinID) {
+		Skins.skin(uuid, skinID, null);
 		DefaultSkins skin = DefaultSkins.getSkinFromId(skinID);
 		skinLocation = skin.location;
 		skinModel = skin.model;
@@ -67,6 +69,7 @@ class PlayerTextureEntry extends SkinData {
 	}
 
 	protected void handleSkinResultCustomV3(byte[] customSkin, int modelID) {
+		Skins.skin(uuid, modelID, customSkin);
 		skinModel = SkinModel.getSanitizedModelFromId(modelID);
 		skinTexture = new EaglerSkinTexture(customSkin, skinModel.width, skinModel.height);
 		state |= ServerTextureCache.STATE_S_COMPLETE;
@@ -79,12 +82,14 @@ class PlayerTextureEntry extends SkinData {
 	}
 
 	protected void handleCapeResultPreset(int presetCape) {
+		Skins.cape(uuid, presetCape, null);
 		DefaultCapes cape = DefaultCapes.getCapeFromId(presetCape);
 		capeLocation = cape.location;
 		state |= ServerTextureCache.STATE_C_LOADED;
 	}
 
 	protected void handleCapeResultCustom(byte[] customCape) {
+		Skins.cape(uuid, 0, customCape);
 		byte[] pixels32x32 = new byte[4096];
 		SkinConverter.convertCape23x17RGBto32x32RGBA(customCape, pixels32x32);
 		capeTexture = new EaglerSkinTexture(pixels32x32, 32, 32);
