@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import traben.entity_model_features.EMFManager;
+import traben.entity_texture_features.features.ETFManager;
 import traben.entity_model_features.models.animation.EMFState;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import com.replaymod.eagler.ReplayHooks;
@@ -337,6 +338,7 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 			}
 
 			this.mainModel.render(entitylivingbase, f, f1, f2, f3, f4, f5);
+			ETFManager.renderEmissive(this, entitylivingbase, this.mainModel, f, f1, f2, f3, f4, f5, flag1);
 			if (flag1) {
 				GlStateManager.disableBlend();
 				GlStateManager.alphaFunc(GL_GREATER, 0.1F);

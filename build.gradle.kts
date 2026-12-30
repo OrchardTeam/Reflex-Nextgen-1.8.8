@@ -40,7 +40,8 @@ sourceSets {
 			"litematica/src/shim/java",
 			"litematica/malilib/src/main/java",
 			"perf/src/main/java",
-			"emf/src/main/java"
+			"emf/src/main/java",
+			"etf/src/main/java"//here
 		)
 	}
 }

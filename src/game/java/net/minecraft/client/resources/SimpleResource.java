@@ -59,6 +59,10 @@ public class SimpleResource implements IResource {
 		return this.srResourceLocation;
 	}
 
+	public String getPackName() {
+		return this.resourcePackName;
+	}
+
 	public InputStream getInputStream() {
 		return this.resourceInputStream;
 	}

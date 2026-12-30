@@ -469,6 +469,7 @@ public class Minecraft implements IThreadListener {
 		this.mcResourceManager.registerReloadListener(new BlockVertexIDs());
 		this.mcResourceManager.registerReloadListener(new EaglerMeshLoader());
 		this.mcResourceManager.registerReloadListener(new EMFManager());
+		this.mcResourceManager.registerReloadListener(new traben.entity_texture_features.features.ETFManager());
 		AchievementList.openInventory.setStatStringFormatter(new IStatStringFormat() {
 			public String formatString(String parString1) {
 				try {

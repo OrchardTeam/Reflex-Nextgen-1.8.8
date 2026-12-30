@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer;
 
 import reflex.client.feature.module.impl.mobs.MobModelsModule;
+import reflex.client.feature.module.impl.mobs.EntityTexturesModule;
 import traben.entity_model_features.models.animation.EMFState;
 import reflex.shader.render.Shaders;
 import reflex.shader.render.Phase;
@@ -995,6 +996,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				ImmediatelyFastModule.frame();
 				ParticleCoreModule.frame();
 				MobModelsModule.frame();
+				EntityTexturesModule.frame();
 				EMFState.frame();
 				ModernFixModule.frame();
 				SignTextCache.prepare();

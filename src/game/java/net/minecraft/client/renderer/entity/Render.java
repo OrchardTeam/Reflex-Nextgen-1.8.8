@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import traben.entity_model_features.models.animation.EMFState;
+import traben.entity_texture_features.features.ETFManager;
 import reflex.shader.render.Shaders;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
@@ -123,13 +124,13 @@ public abstract class Render<T extends Entity> {
 		if (resourcelocation == null) {
 			return false;
 		} else {
-			this.bindTexture(resourcelocation);
+			this.bindTexture(ETFManager.redirect(resourcelocation, entity));
 			return true;
 		}
 	}
 
 	public void bindTexture(ResourceLocation location) {
-		this.renderManager.renderEngine.bindTexture(location);
+		this.renderManager.renderEngine.bindTexture(ETFManager.redirectLayer(location));
 	}
 
 	/**+
