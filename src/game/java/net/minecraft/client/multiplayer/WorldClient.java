@@ -38,6 +38,8 @@ import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.storage.SaveDataMemoryStorage;
 import net.minecraft.world.storage.SaveHandlerMP;
 import net.minecraft.world.storage.WorldInfo;
+import reflex.client.feature.module.impl.world.TimeModule;
+import reflex.client.feature.module.impl.world.WeatherModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -416,6 +418,25 @@ public class WorldClient extends World {
 
 	public void setWorldScoreboard(Scoreboard parScoreboard) {
 		this.worldScoreboard = parScoreboard;
+	}
+
+	public float getCelestialAngle(float partialTicks) {
+		return TimeModule.on() && this.provider.isSurfaceWorld() ? TimeModule.angle()
+				: super.getCelestialAngle(partialTicks);
+	}
+
+	public int getMoonPhase() {
+		return TimeModule.moon(super.getMoonPhase());
+	}
+
+	public float getRainStrength(float delta) {
+		return WeatherModule.on() && this.provider.isSurfaceWorld() ? WeatherModule.rain()
+				: super.getRainStrength(delta);
+	}
+
+	public float getThunderStrength(float delta) {
+		return WeatherModule.on() && this.provider.isSurfaceWorld() ? WeatherModule.thunder()
+				: super.getThunderStrength(delta);
 	}
 
 	/**+

@@ -18,6 +18,8 @@ package net.lax1dude.eaglercraft.v1_8.internal.teavm;
 
 import org.teavm.jso.JSBody;
 
+import net.lax1dude.eaglercraft.v1_8.internal.PlatformChunkWorker;
+
 import net.lax1dude.eaglercraft.v1_8.sp.server.internal.teavm.WorkerMain;
 
 public class MainClass {
@@ -41,6 +43,10 @@ public class MainClass {
 	}
 
 	private static void workerMain() {
+		if(PlatformChunkWorker.isWorker()) {
+			PlatformChunkWorker.run();
+			return;
+		}
 		WorkerMain._main();
 	}
 

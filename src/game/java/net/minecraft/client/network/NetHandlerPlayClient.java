@@ -225,6 +225,8 @@ import net.minecraft.world.WorldProviderSurface;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.storage.MapData;
+import reflex.client.feature.hud.impl.combo.ComboModule;
+import reflex.client.feature.module.impl.chat.AutoGgModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -881,6 +883,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			this.gameController.ingameGUI.setRecordPlaying(packetIn.getChatComponent(), false);
 		} else {
 			this.gameController.ingameGUI.getChatGUI().printChatMessage(packetIn.getChatComponent());
+			AutoGgModule.chat(packetIn.getChatComponent());
 		}
 
 	}
@@ -1020,6 +1023,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	public void handleEntityStatus(S19PacketEntityStatus packetIn) {
 		Entity entity = packetIn.getEntity(this.clientWorldController);
 		if (entity != null) {
+			if (packetIn.getOpCode() == 2) {
+				ComboModule.hurt(entity);
+			}
 			if (packetIn.getOpCode() == 21) {
 				this.gameController.getSoundHandler().playSound(new GuardianSound((EntityGuardian) entity));
 			} else {

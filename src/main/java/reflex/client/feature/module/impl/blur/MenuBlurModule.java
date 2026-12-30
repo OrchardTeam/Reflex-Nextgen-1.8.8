@@ -7,21 +7,20 @@ package reflex.client.feature.module.impl.blur;
 
 import net.minecraft.client.Minecraft;
 import reflex.client.feature.module.Module;
-import reflex.client.feature.module.Setting;
+import reflex.client.feature.module.setting.SliderSetting;
 import velour.base.effect.MenuBlur;
 
 /**
  * Blurs the game behind all menus
  */
 public class MenuBlurModule extends Module {
-    private static final double[] STRENGTHS = { 1.0, 1.6, 0.5 };
-
     private static MenuBlurModule instance;
 
-    private final Setting strength = addSetting(new Setting("Strength", "Normal", "mega", "Light"));
+    private final SliderSetting strength = new SliderSetting("Strength", 100, 10, 200, "%");
 
     public MenuBlurModule() {
         super("Menu Blur");
+        addSetting(strength);
         instance = this;
     }
 
@@ -34,13 +33,13 @@ public class MenuBlurModule extends Module {
             return false;
         }
 
-        MenuBlur.draw(STRENGTHS[instance.strength.index]);
+        MenuBlur.draw(instance.strength.value / 100.0);
         return true;
     }
 
     public static void fadeOut() {
         if (on() && Minecraft.getMinecraft().currentScreen == null) {
-            MenuBlur.fadeOut(STRENGTHS[instance.strength.index]);
+            MenuBlur.fadeOut(instance.strength.value / 100.0);
         }
     }
 }

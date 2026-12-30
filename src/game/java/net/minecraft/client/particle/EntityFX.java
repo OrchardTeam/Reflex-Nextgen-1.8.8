@@ -1,5 +1,7 @@
 package net.minecraft.client.particle;
 
+import me.fzzyhmstrs.particle_core.PcConfig;
+import net.lax1dude.eaglercraft.v1_8.opengl.ext.dynamiclights.DynamicLightsStateManager;
 import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite;
 import net.lax1dude.eaglercraft.v1_8.minecraft.IAcceleratedParticleEngine;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
@@ -46,6 +48,7 @@ public class EntityFX extends Entity {
 	public static double interpPosX;
 	public static double interpPosY;
 	public static double interpPosZ;
+	public int cachedLight = -1;
 
 	protected EntityFX(World worldIn, double posXIn, double posYIn, double posZIn) {
 		super(worldIn);
@@ -207,6 +210,16 @@ public class EntityFX extends Entity {
 				.tex((double) f6, (double) f9)
 				.color(this.particleRed, this.particleGreen, this.particleBlue, this.particleAlpha).lightmap(j, k)
 				.endVertex();
+	}
+
+	public int getBrightnessForRender(float partialTicks) {
+		if (!PcConfig.cacheLight || DynamicLightsStateManager.isDynamicLightsRender()) {
+			return super.getBrightnessForRender(partialTicks);
+		}
+		if (this.cachedLight == -1) {
+			this.cachedLight = PcConfig.getLight(this.worldObj, this);
+		}
+		return this.cachedLight;
 	}
 
 	public boolean renderAccelerated(IAcceleratedParticleEngine accelerator, Entity var2, float f, float f1, float f2,

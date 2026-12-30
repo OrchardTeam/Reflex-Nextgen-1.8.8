@@ -63,6 +63,8 @@ import reflex.client.feature.hud.impl.bossbar.BossBarModule;
 import reflex.client.feature.module.impl.hotbar.SmoothHotbarModule;
 import reflex.client.feature.module.impl.tab.TabSlide;
 import reflex.client.feature.module.impl.tab.TabSlideModule;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
+import reflex.client.feature.hud.impl.scoreboard.ScoreboardModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -303,7 +305,7 @@ public class GuiIngame extends Gui {
 
 		ScoreObjective scoreobjective1 = scoreobjective != null ? scoreobjective
 				: scoreboard.getObjectiveInDisplaySlot(1);
-		if (scoreobjective1 != null && !ReplayHooks.hidesHud()) {
+		if (scoreobjective1 != null && !ReplayHooks.hidesHud() && !ScoreboardModule.on()) {
 			this.renderScoreboard(scoreobjective1, scaledresolution);
 		}
 
@@ -591,6 +593,11 @@ public class GuiIngame extends Gui {
 			GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 			this.playerHealth = i;
 			int j = this.lastPlayerHealth;
+			if (AnimationsModule.hearts() != 1) {
+				flag = AnimationsModule.hearts() == 0 && entityplayer.hurtResistantTime >= 10
+						&& entityplayer.hurtResistantTime / 3 % 2 == 1;
+				j = 0;
+			}
 			this.rand.setSeed((long) (this.updateCounter * 312871));
 			boolean flag1 = false;
 			FoodStats foodstats = entityplayer.getFoodStats();

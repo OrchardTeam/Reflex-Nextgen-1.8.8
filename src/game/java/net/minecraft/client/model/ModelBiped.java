@@ -3,6 +3,7 @@ package net.minecraft.client.model;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -158,7 +159,7 @@ public class ModelBiped extends ModelBase {
 		case 3:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F
 					- 0.31415927F * (float) this.heldItemRight;
-			this.bipedRightArm.rotateAngleY = -0.5235988F;
+			this.bipedRightArm.rotateAngleY = AnimationsModule.arm() ? 0.0F : -0.5235988F;
 		}
 
 		this.bipedLeftArm.rotateAngleY = 0.0F;

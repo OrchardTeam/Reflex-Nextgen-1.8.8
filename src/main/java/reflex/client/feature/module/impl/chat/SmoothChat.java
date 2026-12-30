@@ -26,7 +26,7 @@ public class SmoothChat {
     // A message comes in
     public static void newMessage() {
         if (SmoothChatModule.on()) {
-            ease = new EaseOut(TIME);
+            ease = new EaseOut(TIME / SmoothChatModule.speed());
         }
     }
 

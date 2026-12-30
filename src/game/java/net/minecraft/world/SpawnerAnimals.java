@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import me.wesley1808.servercore.common.dynamic.DynamicSetting;
 import com.carrotsearch.hppc.LongHashSet;
 import com.carrotsearch.hppc.LongSet;
 import com.carrotsearch.hppc.cursors.LongCursor;
@@ -96,7 +97,8 @@ public final class SpawnerAnimals {
 						&& (enumcreaturetype.getPeacefulCreature() || spawnPeacefulMobs)
 						&& (!enumcreaturetype.getAnimal() || parFlag3)) {
 					int l3 = spawnHostileMobs.countEntities(enumcreaturetype.getCreatureClass());
-					int i4 = enumcreaturetype.getMaxNumberOfCreature() * i / MOB_COUNT_DIV;
+					int i4 = enumcreaturetype.getMaxNumberOfCreature() * DynamicSetting.MOBCAP_PERCENTAGE.get() / 100 * i
+							/ MOB_COUNT_DIV;
 					if (l3 <= i4) {
 						label374: for (LongCursor chunkcoordintpair1 : this.eligibleChunksForSpawning) {
 							long chunkcoordintpair1l = chunkcoordintpair1.value;

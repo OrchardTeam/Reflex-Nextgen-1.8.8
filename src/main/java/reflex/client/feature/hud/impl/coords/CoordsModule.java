@@ -13,11 +13,15 @@ import reflex.client.feature.module.Setting;
 
 public class CoordsModule extends TextHud {
     private final Setting layout = new Setting("Layout", "Stacked", "One line");
+    private final Setting names = new Setting("Letters", "X: 1", "X 1", "1");
 
     public CoordsModule() {
         super("Coords");
         addSetting(color);
         addSetting(layout);
+        addSetting(names);
+        addSetting(align);
+        align.onlyWhen(layout, 0);
         addLook();
         x = 2;
         y = 34;
@@ -25,7 +29,10 @@ public class CoordsModule extends TextHud {
 
     protected String[] lines() {
         Entity player = Minecraft.getMinecraft().thePlayer;
-        String[] all = { "X: " + spot(player, 0), "Y: " + spot(player, 1), "Z: " + spot(player, 2) };
+        String[] all = { "X", "Y", "Z" };
+        for (int i = 0; i < 3; i++) {
+            all[i] = names.get().replace("X", all[i]).replace("1", String.valueOf(spot(player, i)));
+        }
         return layout.index == 0 || mini ? all : new String[] { all[0] + " " + all[1] + " " + all[2] };
     }
 

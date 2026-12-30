@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.sp;
 
+import reflex.client.feature.module.impl.servercore.ServerCoreModule;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -201,9 +202,12 @@ public class SingleplayerServerController implements ISaveFormat {
 		}
 	}
 
+	private static int serverCoreTarget = -1;
+
 	public static void launchEaglercraftServer(String folderName, int difficulty, int viewDistance, WorldSettings settings) {
 		ensureReady();
 		clearTPS();
+		serverCoreTarget = -1;
 		if(settings != null) {
 			sendIPCPacket(new IPCPacket02InitWorld(folderName, settings.getGameType().getID(),
 					settings.getTerrainType().getWorldTypeID(), settings.getWorldName(), settings.getSeed(),
@@ -303,6 +307,12 @@ public class SingleplayerServerController implements ISaveFormat {
 				loggingState = logWindowState;
 				sendIPCPacket(new IPCPacket1BEnableLogging(logWindowState));
 			}
+		}
+
+		int target = ServerCoreModule.target();
+		if(target != serverCoreTarget && isWorldReady()) {
+			serverCoreTarget = target;
+			sendIPCPacket(new IPCPacket1DServerCore(target));
 		}
 
 		if(ClientPlatformSingleplayer.isRunningSingleThreadMode()) {

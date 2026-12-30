@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.sp.server;
 
+import me.wesley1808.servercore.common.dynamic.DynamicManager;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -400,6 +401,10 @@ public class EaglerIntegratedServerWorker {
 			}
 			case IPCPacket1BEnableLogging.ID: {
 				enableLoggingRedirector(((IPCPacket1BEnableLogging)ipc).enable);
+				break;
+			}
+			case IPCPacket1DServerCore.ID: {
+				DynamicManager.configure(((IPCPacket1DServerCore)ipc).target);
 				break;
 			}
 			default: 

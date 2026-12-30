@@ -14,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
+import reflex.client.feature.module.impl.items.ItemPhysicsModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -54,11 +55,17 @@ public class RenderEntityItem extends Render<EntityItem> {
 			return 0;
 		} else {
 			boolean flag = parIBakedModel.isGui3d();
-			int i = this.func_177078_a(itemstack);
+			int i = ItemPhysicsModule.copies(this.func_177078_a(itemstack));
 			float f = 0.25F;
 			float f1 = MathHelper.sin(((float) itemIn.getAge() + parFloat1) / 10.0F + itemIn.hoverStart) * 0.1F + 0.1F;
 			float f2 = parIBakedModel.getItemCameraTransforms()
 					.getTransform(ItemCameraTransforms.TransformType.GROUND).scale.y;
+			if (ItemPhysicsModule.on()) {
+				ItemPhysicsModule.place(itemIn, parDouble1, parDouble2, parDouble3, flag, f2);
+				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+				return i;
+			}
+
 			GlStateManager.translate((float) parDouble1, (float) parDouble2 + f1 + 0.25F * f2, (float) parDouble3);
 			if (flag || this.renderManager.options != null) {
 				float f3 = (((float) itemIn.getAge() + parFloat1) / 20.0F + itemIn.hoverStart) * 57.295776F;
@@ -130,7 +137,7 @@ public class RenderEntityItem extends Render<EntityItem> {
 					float f2 = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
 					float f3 = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
 					float f4 = (this.field_177079_e.nextFloat() * 2.0F - 1.0F) * 0.15F;
-					GlStateManager.translate(f2, f3, f4);
+					GlStateManager.translate(f2, ItemPhysicsModule.on() ? Math.abs(f3) * 0.2F : f3, f4);
 				}
 
 				GlStateManager.scale(0.5F, 0.5F, 0.5F);

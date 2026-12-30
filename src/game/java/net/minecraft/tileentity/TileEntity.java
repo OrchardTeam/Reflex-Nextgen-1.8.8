@@ -18,6 +18,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.util.BlockPos;
 import net.minecraft.world.World;
+import reflex.client.feature.module.impl.culling.CullState;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -49,6 +50,7 @@ public abstract class TileEntity {
 	protected boolean tileEntityInvalid;
 	private int blockMetadata = -1;
 	protected Block blockType;
+	public final CullState cullState = new CullState();
 
 	/**+
 	 * Adds a new two-way mapping between the class and its string

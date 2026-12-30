@@ -76,6 +76,18 @@ public class WeightedBakedModel implements IBakedModel {
 				Math.abs((int) parLong1 >> 16) % this.totalWeight)).model;
 	}
 
+	public int getModelCount() {
+		return this.models.size();
+	}
+
+	public IBakedModel getModel(int index) {
+		return this.models.get(index).model;
+	}
+
+	public int getWeight(int index) {
+		return this.models.get(index).getWeight();
+	}
+
 	public static class Builder {
 		private List<WeightedBakedModel.MyWeighedRandomItem> listItems = Lists.newArrayList();
 
@@ -106,6 +118,10 @@ public class WeightedBakedModel implements IBakedModel {
 		public int compareTo(WeightedBakedModel.MyWeighedRandomItem weightedbakedmodel$myweighedrandomitem) {
 			return ComparisonChain.start().compare(weightedbakedmodel$myweighedrandomitem.itemWeight, this.itemWeight)
 					.compare(this.getCountQuads(), weightedbakedmodel$myweighedrandomitem.getCountQuads()).result();
+		}
+
+		protected int getWeight() {
+			return this.itemWeight;
 		}
 
 		protected int getCountQuads() {

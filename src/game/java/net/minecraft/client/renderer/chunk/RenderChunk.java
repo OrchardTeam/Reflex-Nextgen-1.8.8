@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.chunk;
 
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.google.common.collect.Maps;
@@ -15,6 +16,7 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockRendererDispatcher;
 import net.minecraft.client.renderer.RegionRenderCache;
+import net.minecraft.client.renderer.RegionRenderCacheBuilder;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
@@ -25,7 +27,11 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumWorldBlockLayer;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import reflex.perf.GpuTerrain;
+import reflex.perf.batch.ChunkBatch;
+import reflex.perf.chunks.ChunkMesher;
+import reflex.perf.chunks.ChunkWorkers;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -62,9 +68,12 @@ public class RenderChunk {
 	public final int index;
 	public AxisAlignedBB boundingBox;
 	private int frameIndex = -1;
+	public int lastVisibleFrame;
+	public int incomingDirections;
 	private boolean needsUpdate = true;
 
 	public long builtAt;
+	public int job;
 
 	public int shadowLOD0FrameIndex = -1;
 	public int shadowLOD1FrameIndex = -1;
@@ -127,7 +136,70 @@ public class RenderChunk {
 		}
 	}
 
+	public CompiledChunk fill(int[] mesh, List<BlockPos> tiles, RegionRenderCacheBuilder buffers) {
+		if (compiledChunk == CompiledChunk.DUMMY) {
+			compiledChunk = new CompiledChunk(this);
+			builtAt = Minecraft.getSystemTime();
+		} else {
+			compiledChunk.reset();
+		}
+		++renderChunksUpdated;
+
+		int at = ChunkMesher.VERTICES;
+		for (int i = 0; i < ChunkMesher.LAYERS; ++i) {
+			EnumWorldBlockLayer layer = EnumWorldBlockLayer._VALUES[i];
+			if ((mesh[1] & 1 << i) != 0) {
+				compiledChunk.setLayerStarted(layer);
+			}
+			if ((mesh[2] & 1 << i) != 0) {
+				compiledChunk.setLayerUsed(layer);
+				WorldRenderer buffer = buffers.getWorldRendererByLayer(layer);
+				buffer.load(mesh, at, mesh[5 + i], DefaultVertexFormats.BLOCK);
+				at += mesh[5 + i] * 7;
+				if (layer == EnumWorldBlockLayer.TRANSLUCENT) {
+					compiledChunk.setState(buffer.func_181672_a());
+				}
+			}
+		}
+
+		SetVisibility sight = new SetVisibility();
+		for (int i = 0; i < 36; ++i) {
+			sight.setVisible(EnumFacing._VALUES[i % 6], EnumFacing._VALUES[i / 6], (mesh[3 + i / 18] & 1 << i % 18) != 0);
+		}
+		compiledChunk.setVisibility(sight);
+
+		HashSet<TileEntity> global = Sets.newHashSet();
+		for (int i = 0, l = tiles.size(); i < l; ++i) {
+			TileEntity tileentity = this.world.getChunkFromBlockCoords(tiles.get(i)).getTileEntity(tiles.get(i),
+					Chunk.EnumCreateEntityType.QUEUED);
+			TileEntitySpecialRenderer renderer = TileEntityRendererDispatcher.instance.getSpecialRenderer(tileentity);
+			if (tileentity != null && renderer != null) {
+				compiledChunk.addTileEntity(tileentity);
+				if (renderer.func_181055_a()) {
+					global.add(tileentity);
+				}
+			}
+		}
+		this.setGlobalTiles(global);
+		return compiledChunk;
+	}
+
+	private void setGlobalTiles(HashSet<TileEntity> hashset) {
+		HashSet hashset1 = Sets.newHashSet(hashset);
+		HashSet hashset2 = Sets.newHashSet(this.field_181056_j);
+		hashset1.removeAll(this.field_181056_j);
+		hashset2.removeAll(hashset);
+		this.field_181056_j.clear();
+		this.field_181056_j.addAll(hashset);
+		this.renderGlobal.func_181023_a(hashset2, hashset1);
+	}
+
+	public World getWorld() {
+		return this.world;
+	}
+
 	public void rebuildChunk(float x, float y, float z, ChunkCompileTaskGenerator generator) {
+		this.job = ChunkWorkers.next();
 		if (compiledChunk == CompiledChunk.DUMMY) {
 			compiledChunk = new CompiledChunk(this);
 			builtAt = Minecraft.getSystemTime();
@@ -216,13 +288,7 @@ public class RenderChunk {
 
 		compiledChunk.setVisibility(visgraph.computeVisibility());
 
-		HashSet hashset1 = Sets.newHashSet(hashset);
-		HashSet hashset2 = Sets.newHashSet(this.field_181056_j);
-		hashset1.removeAll(this.field_181056_j);
-		hashset2.removeAll(hashset);
-		this.field_181056_j.clear();
-		this.field_181056_j.addAll(hashset);
-		this.renderGlobal.func_181023_a(hashset2, hashset1);
+		this.setGlobalTiles(hashset);
 
 	}
 
@@ -275,6 +341,7 @@ public class RenderChunk {
 	}
 
 	public void stopCompileTask() {
+		this.job = ChunkWorkers.next();
 		this.finishCompileTask();
 		if (this.compiledChunk != CompiledChunk.DUMMY) {
 			this.compiledChunk.setState(null);
@@ -284,6 +351,7 @@ public class RenderChunk {
 		if (GpuTerrain.on) {
 			GpuTerrain.drop(this.index);
 		}
+		ChunkBatch.drop(this.index);
 	}
 
 	public void deleteGlResources() {

@@ -234,6 +234,17 @@ public class ClientPlatformSingleplayer {
 		return null;
 	}
 
+	public static String getWorkerURLTeaVM() {
+		if(((TeaVMClientConfigAdapter)PlatformRuntime.getClientConfigAdapter()).isSingleThreadModeTeaVM()) {
+			return null;
+		}
+		if(!serverSourceLoaded) {
+			integratedServerSource = createIntegratedServerWorkerURL();
+			serverSourceLoaded = true;
+		}
+		return integratedServerSource;
+	}
+
 	public static String getLoadedWorkerURLTeaVM() {
 		return (serverSourceLoaded && workerObj != null) ? integratedServerSource : null;
 	}

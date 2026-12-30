@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import org.embeddedt.modernfix.render.SimpleItemModelView;
 import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -69,6 +70,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3i;
 import net.optifine.Config;
 import net.optifine.CustomItems;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
+import reflex.client.feature.module.impl.animations.OldItems;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -94,6 +97,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 	private static final ResourceLocation RES_ITEM_GLINT = new ResourceLocation(
 			"textures/misc/enchanted_item_glint.png");
 	private boolean field_175058_l = true;
+	private EntityLivingBase holder;
 	public float zLevel;
 	private final ItemModelMesher itemModelMesher;
 	private final TextureManager textureManager;
@@ -370,7 +374,9 @@ public class RenderItem implements IResourceManagerReloadListener {
 				}
 			}
 
+			this.holder = entityToRenderFor;
 			this.renderItemModelTransform(stack, ibakedmodel, cameraTransformType);
+			this.holder = null;
 			this.modelLocation = null;
 		}
 	}
@@ -386,9 +392,15 @@ public class RenderItem implements IResourceManagerReloadListener {
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 		GlStateManager.pushMatrix();
 		ItemCameraTransforms itemcameratransforms = model.getItemCameraTransforms();
-		itemcameratransforms.applyTransform(cameraTransformType);
+		boolean old = AnimationsModule.wants(model, this.holder, cameraTransformType);
+		if (old) {
+			OldItems.apply(stack, this.holder, cameraTransformType);
+		} else {
+			itemcameratransforms.applyTransform(cameraTransformType);
+		}
 		// boolean flag = DeferredStateManager.isEnableShadowRender();
-		if (this.func_183005_a(itemcameratransforms.getTransform(cameraTransformType))) {
+		if (old ? OldItems.flips(stack, cameraTransformType)
+				: this.func_183005_a(itemcameratransforms.getTransform(cameraTransformType))) {
 			// GlStateManager.cullFace(flag ? GL_BACK : GL_FRONT);
 			GlStateManager.cullFace(GL_FRONT);
 		}
@@ -421,7 +433,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		this.setupGuiTransform(x, y, ibakedmodel.isGui3d());
 		ibakedmodel.getItemCameraTransforms().applyTransform(ItemCameraTransforms.TransformType.GUI);
-		this.renderItem(stack, ibakedmodel);
+		this.renderItem(stack, SimpleItemModelView.useSimpleWrappedItemModel(ibakedmodel, stack));
 		GlStateManager.disableAlpha();
 		GlStateManager.disableRescaleNormal();
 		GlStateManager.disableLighting();

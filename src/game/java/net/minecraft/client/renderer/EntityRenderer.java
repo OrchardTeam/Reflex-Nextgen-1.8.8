@@ -1,7 +1,13 @@
 package net.minecraft.client.renderer;
 
+import reflex.client.feature.module.impl.immediatelyfast.ImmediatelyFastModule;
+import reflex.client.feature.module.impl.modernfix.ModernFixModule;
+import reflex.client.feature.module.impl.particlecore.ParticleCoreModule;
 import fi.dy.masa.eagler.LitematicaHooks;
 import com.replaymod.render.hooks.EntityRendererHandler;
+import net.raphimc.immediatelyfast.feature.sign_text_buffering.SignTextCache;
+import me.fzzyhmstrs.particle_core.PcConfig;
+import reflex.perf.ScaledWorld;
 import com.replaymod.render.hooks.ODSShader;
 import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
@@ -105,6 +111,7 @@ import reflex.client.feature.module.impl.look.SnaplookModule;
 import reflex.client.feature.module.impl.sneak.SmoothSneak;
 import reflex.client.feature.module.impl.tab.TabSlide;
 import reflex.client.feature.module.impl.zoom.SmoothZoomModule;
+import reflex.client.feature.module.impl.world.WeatherModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -962,7 +969,16 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				i = Math.max(i, 60);
 				long j = EagRuntime.nanoTime() - parLong1;
 				long k = Math.max((long) (1000000000 / i / 4) - j, 0L);
-				this.renderWorld(parFloat1, EagRuntime.nanoTime() + k);
+				ImmediatelyFastModule.frame();
+				ParticleCoreModule.frame();
+				ModernFixModule.frame();
+				SignTextCache.prepare();
+				ScaledWorld.begin();
+				try {
+					this.renderWorld(parFloat1, EagRuntime.nanoTime() + k);
+				} finally {
+					ScaledWorld.end();
+				}
 				this.renderEndNanoTime = EagRuntime.nanoTime();
 				final boolean b = !this.mc.gameSettings.hideGUI || this.mc.currentScreen != null;
 				if (b) {
@@ -1252,6 +1268,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		TileEntityRendererDispatcher.staticPlayerY = d1;
 		TileEntityRendererDispatcher.staticPlayerZ = d2;
 		frustum.setPosition(d0, d1, d2);
+		PcConfig.setFrustum(frustum);
 		if (this.mc.gameSettings.renderDistanceChunks >= 4) {
 			this.setupFog(-1, partialTicks);
 			GlStateManager.matrixMode(GL_PROJECTION);
@@ -1491,7 +1508,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 							d2 = (double) blockpos2.getZ() + d4;
 						}
 
-						if (!DeferredStateManager.isDeferredRenderer()) {
+						if (!DeferredStateManager.isDeferredRenderer() && WeatherModule.splash()) {
 							this.mc.theWorld.spawnParticle(EnumParticleTypes.WATER_DROP, (double) blockpos2.getX() + d3,
 									(double) ((float) blockpos2.getY() + 0.1F) + block.getBlockBoundsMaxY(),
 									(double) blockpos2.getZ() + d4, 0.0D, 0.0D, 0.0D, new int[0]);
@@ -1504,9 +1521,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				this.rainSoundCounter = 0;
 				if (d1 > (double) (blockpos.getY() + 1) && worldclient.getPrecipitationHeight(blockpos)
 						.getY() > MathHelper.floor_float((float) blockpos.getY())) {
-					this.mc.theWorld.playSound(d0, d1, d2, "ambient.weather.rain", 0.1F, 0.5F, false);
+					this.mc.theWorld.playSound(d0, d1, d2, "ambient.weather.rain", 0.1F * WeatherModule.volume(), 0.5F,
+							false);
 				} else {
-					this.mc.theWorld.playSound(d0, d1, d2, "ambient.weather.rain", 0.2F, 1.0F, false);
+					this.mc.theWorld.playSound(d0, d1, d2, "ambient.weather.rain", 0.2F * WeatherModule.volume(), 1.0F,
+							false);
 				}
 			}
 
@@ -1572,7 +1591,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					double d4 = (double) this.rainYCoords[k1] * 0.5D;
 					blockpos$mutableblockpos.func_181079_c(j1, 0, i1);
 					BiomeGenBase biomegenbase = worldclient.getBiomeGenForCoords(blockpos$mutableblockpos);
-					if (biomegenbase.canSpawnLightningBolt() || biomegenbase.getEnableSnow()) {
+					if (biomegenbase.canSpawnLightningBolt() || biomegenbase.getEnableSnow()
+							|| WeatherModule.everywhere()) {
 						int l1 = worldclient.getPrecipitationHeight(blockpos$mutableblockpos).getY();
 						int i2 = j - b0;
 						int j2 = j + b0;
@@ -1594,7 +1614,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 									.setSeed((long) (j1 * j1 * 3121 + j1 * 45238971 ^ i1 * i1 * 418711 + i1 * 13761));
 							blockpos$mutableblockpos.func_181079_c(j1, i2, i1);
 							float f2 = biomegenbase.getFloatTemperature(blockpos$mutableblockpos);
-							if (f2 >= 0.15F) {
+							if (f2 >= 0.15F && !WeatherModule.snow()) {
 								if (b1 != 0) {
 									if (b1 >= 0) {
 										tessellator.draw();
@@ -1986,6 +2006,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		EaglerDeferredPipeline.instance.updateReprojectionCoordinates(d0, d1, d2);
 		float eyeHeight = entity.getEyeHeight();
 		frustum.setPosition(d0, d1, d2);
+		PcConfig.setFrustum(frustum);
 
 //		StringBuilder builder = new StringBuilder();
 //		long ll = Double.doubleToLongBits(d0);

@@ -43,6 +43,11 @@ public class BlockFluidRenderer {
 		this.initAtlasSprites();
 	}
 
+	public BlockFluidRenderer(EaglerTextureAtlasSprite[] lava, EaglerTextureAtlasSprite[] water) {
+		this.atlasSpritesLava = lava;
+		this.atlasSpritesWater = water;
+	}
+
 	protected void initAtlasSprites() {
 		TextureMap texturemap = Minecraft.getMinecraft().getTextureMapBlocks();
 		this.atlasSpritesLava[0] = texturemap.getAtlasSprite("minecraft:blocks/lava_still");

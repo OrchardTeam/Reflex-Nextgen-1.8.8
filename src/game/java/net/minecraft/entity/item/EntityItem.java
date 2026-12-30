@@ -48,6 +48,8 @@ public class EntityItem extends Entity {
 	private String thrower;
 	private String owner;
 	public float hoverStart;
+	public double physicsTurn;
+	public double physicsTime;
 
 	public EntityItem(World worldIn, double x, double y, double z) {
 		super(worldIn);

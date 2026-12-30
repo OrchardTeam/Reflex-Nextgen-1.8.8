@@ -30,6 +30,8 @@ import net.minecraft.util.EnumWorldBlockLayer;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.MapData;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
+import reflex.client.feature.module.impl.animations.OldItems;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -321,6 +323,7 @@ public class ItemRenderer {
 		this.func_178110_a((EntityPlayerSP) entityplayersp, partialTicks);
 		GlStateManager.enableRescaleNormal();
 		GlStateManager.pushMatrix();
+		AnimationsModule.move();
 		if (this.itemToRender != null) {
 			if (this.itemToRender.getItem() == Items.filled_map) {
 				this.renderItemMap(entityplayersp, f2, f, f1);
@@ -333,21 +336,26 @@ public class ItemRenderer {
 				case EAT:
 				case DRINK:
 					this.func_178104_a(entityplayersp, partialTicks);
-					this.transformFirstPersonItem(f, 0.0F);
+					this.transformFirstPersonItem(f, AnimationsModule.swing(enumaction, f1));
 					break;
 				case BLOCK:
-					this.transformFirstPersonItem(f, 0.0F);
+					this.transformFirstPersonItem(f, AnimationsModule.swing(enumaction, f1));
 					this.func_178103_d();
 					break;
 				case BOW:
-					this.transformFirstPersonItem(f, 0.0F);
-					this.func_178098_a(partialTicks, entityplayersp);
+					this.transformFirstPersonItem(f, AnimationsModule.swing(enumaction, f1));
+					if (AnimationsModule.items()) {
+						OldItems.bow(this.itemToRender, entityplayersp.getItemInUseCount(), partialTicks);
+					} else {
+						this.func_178098_a(partialTicks, entityplayersp);
+					}
 				}
 			} else {
 				this.func_178105_d(f1);
 				this.transformFirstPersonItem(f, f1);
 			}
 
+			AnimationsModule.size();
 			this.renderItem(entityplayersp, this.itemToRender, ItemCameraTransforms.TransformType.FIRST_PERSON);
 		} else if (!entityplayersp.isInvisible()) {
 			this.func_178095_a(entityplayersp, f, f1);
@@ -517,6 +525,20 @@ public class ItemRenderer {
 			flag = false;
 		} else {
 			flag = true;
+		}
+
+		if (AnimationsModule.equip()) {
+			flag = this.equippedItemSlot != entityplayersp.inventory.currentItem || itemstack != this.itemToRender;
+			if (this.itemToRender == null && itemstack == null) {
+				flag = false;
+			}
+
+			if (itemstack != null && this.itemToRender != null && itemstack != this.itemToRender
+					&& itemstack.getItem() == this.itemToRender.getItem()
+					&& itemstack.getItemDamage() == this.itemToRender.getItemDamage()) {
+				this.itemToRender = itemstack;
+				flag = false;
+			}
 		}
 
 		float f = 0.4F;

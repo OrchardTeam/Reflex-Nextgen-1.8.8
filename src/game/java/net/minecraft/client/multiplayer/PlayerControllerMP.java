@@ -34,6 +34,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
+import reflex.client.feature.hud.impl.combo.ComboModule;
+import reflex.client.feature.module.impl.particles.ParticlesModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -433,6 +435,8 @@ public class PlayerControllerMP {
 	 * Attacks an entity
 	 */
 	public void attackEntity(EntityPlayer playerIn, Entity targetEntity) {
+		ComboModule.attack(targetEntity);
+		ParticlesModule.attack(targetEntity);
 		this.syncCurrentPlayItem();
 		this.netClientHandler.addToSendQueue(new C02PacketUseEntity(targetEntity, C02PacketUseEntity.Action.ATTACK));
 		if (this.currentGameType != WorldSettings.GameType.SPECTATOR) {

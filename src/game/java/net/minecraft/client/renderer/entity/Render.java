@@ -28,6 +28,7 @@ import net.minecraft.util.BlockPos;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+import reflex.client.feature.module.impl.nametags.NametagsModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -355,16 +356,17 @@ public abstract class Render<T extends Entity> {
 	 */
 	public void renderLivingLabel(T entityIn, String str, double x, double y, double z, int maxDistance) {
 		double d0 = entityIn.getDistanceSqToEntity(this.renderManager.livingPlayer);
-		if (d0 <= (double) (maxDistance * maxDistance)) {
+		if (d0 <= (double) (maxDistance * maxDistance) && !NametagsModule.hides(entityIn)) {
 			if (DeferredStateManager.isInDeferredPass()) {
 				NameTagRenderer.renderNameTag(entityIn, str, x, y, z, maxDistance);
 				return;
 			}
 			FontRenderer fontrenderer = this.getFontRendererFromRenderManager();
 			float f = 1.6F;
-			float f1 = 0.016666668F * f;
+			float f1 = 0.016666668F * f * NametagsModule.size(entityIn);
 			GlStateManager.pushMatrix();
-			GlStateManager.translate((float) x + 0.0F, (float) y + entityIn.height + 0.5F, (float) z);
+			GlStateManager.translate((float) x + 0.0F, (float) y + entityIn.height + 0.5F + NametagsModule.lift(entityIn),
+					(float) z);
 			EaglercraftGPU.glNormal3f(0.0F, 1.0F, 0.0F);
 			GlStateManager.rotate(-this.renderManager.playerViewY, 0.0F, 1.0F, 0.0F);
 			GlStateManager.rotate(this.renderManager.playerViewX, 1.0F, 0.0F, 0.0F);
@@ -381,19 +383,21 @@ public abstract class Render<T extends Entity> {
 				b0 = -10;
 			}
 
-			int i = fontrenderer.getStringWidth(str) / 2;
-			GlStateManager.disableTexture2D();
-			worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
-			worldrenderer.pos((double) (-i - 1), (double) (-1 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-			worldrenderer.pos((double) (-i - 1), (double) (8 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-			worldrenderer.pos((double) (i + 1), (double) (8 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-			worldrenderer.pos((double) (i + 1), (double) (-1 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
-			tessellator.draw();
-			GlStateManager.enableTexture2D();
-			fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, b0, 553648127);
-			GlStateManager.enableDepth();
-			GlStateManager.depthMask(true);
-			fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, b0, -1);
+			if (!NametagsModule.draw(entityIn, fontrenderer, str, b0)) {
+				int i = fontrenderer.getStringWidth(str) / 2;
+				GlStateManager.disableTexture2D();
+				worldrenderer.begin(7, DefaultVertexFormats.POSITION_COLOR);
+				worldrenderer.pos((double) (-i - 1), (double) (-1 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+				worldrenderer.pos((double) (-i - 1), (double) (8 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+				worldrenderer.pos((double) (i + 1), (double) (8 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+				worldrenderer.pos((double) (i + 1), (double) (-1 + b0), 0.0D).color(0.0F, 0.0F, 0.0F, 0.25F).endVertex();
+				tessellator.draw();
+				GlStateManager.enableTexture2D();
+				fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, b0, 553648127);
+				GlStateManager.enableDepth();
+				GlStateManager.depthMask(true);
+				fontrenderer.drawString(str, -fontrenderer.getStringWidth(str) / 2, b0, -1);
+			}
 			GlStateManager.enableLighting();
 			GlStateManager.disableBlend();
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

@@ -187,6 +187,11 @@ public class FixedFunctionPipeline {
 		EaglercraftGPU.drawRangeElements(mode, start, end, count, type, offset);
 	}
 	
+	void multiDrawElements(int mode, int[] counts, int type, int[] offsets, int draws) {
+		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
+		_wglMultiDrawElements(mode, counts, type, offsets, draws);
+	}
+
 	private static IExtPipelineCompiler extensionProvider;
 	
 	public static void loadExtensionPipeline(IExtPipelineCompiler provider) {

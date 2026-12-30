@@ -1,5 +1,6 @@
 package net.minecraft.block.state;
 
+import malte0811.ferritecore.fastmap.FastMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -65,19 +66,19 @@ public class BlockState {
 			}
 		});
 		this.properties = ImmutableList.copyOf(properties);
-		LinkedHashMap linkedhashmap = Maps.newLinkedHashMap();
 		ArrayList<BlockState.StateImplementation> arraylist = Lists.newArrayList();
 
 		for (List list : Cartesian.cartesianProduct(this.getAllowedValues())) {
 			Map map = MapPopulator.createMap(this.properties, list);
 			BlockState.StateImplementation blockstate$stateimplementation = new BlockState.StateImplementation(blockIn,
 					ImmutableMap.copyOf(map));
-			linkedhashmap.put(map, blockstate$stateimplementation);
 			arraylist.add(blockstate$stateimplementation);
 		}
 
+		FastMap<IBlockState> stateMap = new FastMap<>(this.properties, false);
 		for (BlockState.StateImplementation blockstate$stateimplementation1 : arraylist) {
-			blockstate$stateimplementation1.buildPropertyValueTable(linkedhashmap);
+			blockstate$stateimplementation1.setStateMap(stateMap, stateMap.insertAtIndex(blockstate$stateimplementation1,
+					(state, property) -> (Comparable) state.getProperties().get(property)));
 		}
 
 		this.validStates = ImmutableList.copyOf(arraylist);
@@ -117,7 +118,8 @@ public class BlockState {
 	static class StateImplementation extends BlockStateBase {
 		private final Block block;
 		private final ImmutableMap<IProperty, Comparable> properties;
-		private ImmutableTable<IProperty, Comparable, IBlockState> propertyValueTable;
+		private FastMap<IBlockState> globalTable;
+		private int globalTableIndex;
 
 		private StateImplementation(Block blockIn, ImmutableMap<IProperty, Comparable> propertiesIn) {
 			this.block = blockIn;
@@ -129,25 +131,28 @@ public class BlockState {
 		}
 
 		public <T extends Comparable<T>> T getValue(IProperty<T> iproperty) {
-			if (!this.properties.containsKey(iproperty)) {
+			int index = this.globalTable.getPropertyIndex(iproperty);
+			if (index < 0) {
 				throw new IllegalArgumentException(
 						"Cannot get property " + iproperty + " as it does not exist in " + this.block.getBlockState());
 			} else {
-				return (T) ((Comparable) iproperty.getValueClass().cast(this.properties.get(iproperty)));
+				return (T) this.globalTable.getPropertyValue(this.globalTableIndex, index);
 			}
 		}
 
 		public <T extends Comparable<T>, V extends T> IBlockState withProperty(IProperty<T> iproperty, V comparable) {
-			if (!this.properties.containsKey(iproperty)) {
+			int index = this.globalTable.getPropertyIndex(iproperty);
+			if (index < 0) {
 				throw new IllegalArgumentException(
 						"Cannot set property " + iproperty + " as it does not exist in " + this.block.getBlockState());
-			} else if (!iproperty.getAllowedValues().contains(comparable)) {
+			}
+			int value = this.globalTable.getInternalIndex(index, comparable);
+			if (value < 0) {
 				throw new IllegalArgumentException(
 						"Cannot set property " + iproperty + " to " + comparable + " on block "
 								+ Block.blockRegistry.getNameForObject(this.block) + ", it is not an allowed value");
 			} else {
-				return (IBlockState) (this.properties.get(iproperty) == comparable ? this
-						: (IBlockState) this.propertyValueTable.get(iproperty, comparable));
+				return this.globalTable.with(this.globalTableIndex, index, value);
 			}
 		}
 
@@ -167,29 +172,9 @@ public class BlockState {
 			return this.properties.hashCode();
 		}
 
-		public void buildPropertyValueTable(Map<Map<IProperty, Comparable>, BlockState.StateImplementation> map) {
-			if (this.propertyValueTable != null) {
-				throw new IllegalStateException();
-			} else {
-				HashBasedTable hashbasedtable = HashBasedTable.create();
-
-				for (IProperty iproperty : this.properties.keySet()) {
-					for (Object comparable : iproperty.getAllowedValues()) {
-						if (comparable != this.properties.get(iproperty)) {
-							hashbasedtable.put(iproperty, comparable,
-									map.get(this.getPropertiesWithValue(iproperty, (Comparable) comparable)));
-						}
-					}
-				}
-
-				this.propertyValueTable = ImmutableTable.copyOf(hashbasedtable);
-			}
-		}
-
-		private Map<IProperty, Comparable> getPropertiesWithValue(IProperty property, Comparable value) {
-			HashMap hashmap = Maps.newHashMap(this.properties);
-			hashmap.put(property, value);
-			return hashmap;
+		public void setStateMap(FastMap<IBlockState> stateMap, int tableIndex) {
+			this.globalTable = stateMap;
+			this.globalTableIndex = tableIndex;
 		}
 	}
 }

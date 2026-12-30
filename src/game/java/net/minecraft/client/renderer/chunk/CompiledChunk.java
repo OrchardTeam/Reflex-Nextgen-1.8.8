@@ -1,5 +1,8 @@
 package net.minecraft.client.renderer.chunk;
 
+import net.caffeinemc.mods.sodium.client.render.chunk.occlusion.GraphDirection;
+import net.caffeinemc.mods.sodium.client.render.chunk.occlusion.GraphDirectionSet;
+import net.caffeinemc.mods.sodium.client.render.chunk.occlusion.VisibilityEncoding;
 import java.util.Arrays;
 import java.util.List;
 
@@ -44,12 +47,18 @@ public class CompiledChunk {
 			return true;
 		}
 	};
+
+	static {
+		Arrays.fill(DUMMY.visibilityData, GraphDirectionSet.ALL);
+	}
+
 	private final RenderChunk chunk;
 	private final boolean[] layersUsed = new boolean[EnumWorldBlockLayer._VALUES.length];
 	private final boolean[] layersStarted = new boolean[EnumWorldBlockLayer._VALUES.length];
 	private boolean empty = true;
 	private final List<TileEntity> tileEntities = Lists.newArrayList();
 	private SetVisibility setVisibility = new SetVisibility();
+	public final int[] visibilityData = new int[GraphDirection.COUNT];
 	private WorldRenderer.State state;
 	private WorldRenderer.State stateWater;
 
@@ -63,6 +72,7 @@ public class CompiledChunk {
 		empty = true;
 		tileEntities.clear();
 		setVisibility.setAllVisible(false);
+		Arrays.fill(visibilityData, GraphDirectionSet.NONE);
 		setState(null);
 		setStateRealisticWater(null);
 	}
@@ -102,6 +112,7 @@ public class CompiledChunk {
 
 	public void setVisibility(SetVisibility visibility) {
 		this.setVisibility = visibility;
+		VisibilityEncoding.encode(visibility, this.visibilityData);
 	}
 
 	public WorldRenderer.State getState() {

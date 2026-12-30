@@ -50,7 +50,7 @@ teavm.js {
 	obfuscated = true
 	sourceMap = true
 	targetFileName = "../$jsFileName"
-	optimization = OptimizationLevel.BALANCED // Change to "AGGRESSIVE" for release
+	optimization = OptimizationLevel.AGGRESSIVE // Change to "AGGRESSIVE" for release
 	outOfProcess = false
 	fastGlobalAnalysis = false
 	processMemory = 512

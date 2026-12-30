@@ -18,10 +18,15 @@ public class Animation {
     private double startedAt;
     private boolean started = true;
     private boolean moving;
+    private double rate = 1;
 
     public Animation(double millis, Easing easing) {
         this.millis = millis;
         this.easing = easing;
+    }
+
+    public void speed(int percent) {
+        rate = percent / 100.0;
     }
 
     public void to(double value) {
@@ -59,7 +64,7 @@ public class Animation {
             startedAt = now + wait;
         }
 
-        double t = (now - startedAt) / millis;
+        double t = (now - startedAt) * rate / millis;
         if (t >= 1.0) {
             moving = false;
             return target;

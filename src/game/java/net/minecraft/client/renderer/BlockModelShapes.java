@@ -8,6 +8,7 @@ import com.google.common.collect.Maps;
 
 import net.lax1dude.eaglercraft.v1_8.minecraft.EaglerTextureAtlasSprite;
 import net.minecraft.block.Block;
+import reflex.perf.chunks.ChunkWorkers;
 import net.minecraft.block.BlockBed;
 import net.minecraft.block.BlockCactus;
 import net.minecraft.block.BlockColored;
@@ -145,6 +146,7 @@ public class BlockModelShapes {
 	}
 
 	public void reloadModels() {
+		ChunkWorkers.modelsChanged();
 		this.bakedModelStore.clear();
 
 		for (Entry entry : this.blockStateMapper.putAllStateModelLocations().entrySet()) {

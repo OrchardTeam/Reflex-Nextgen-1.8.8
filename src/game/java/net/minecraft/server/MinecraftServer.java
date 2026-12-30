@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import me.wesley1808.servercore.common.dynamic.DynamicManager;
 import com.google.common.collect.Lists;
 import net.lax1dude.eaglercraft.v1_8.mojang.authlib.GameProfile;
 
@@ -476,6 +477,7 @@ public abstract class MinecraftServer implements Runnable, ICommandSender, IThre
 		}
 
 		this.tickTimeArray[this.tickCounter % 100] = EagRuntime.nanoTime() - i;
+		DynamicManager.update(this);
 	}
 
 	public void updateTimeLightAndEntities() {

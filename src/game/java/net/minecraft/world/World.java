@@ -1,5 +1,7 @@
 package net.minecraft.world;
 
+import net.caffeinemc.mods.lithium.common.entity.movement.ChunkAwareBlockCollisionSweeper;
+import me.wesley1808.servercore.common.dynamic.DynamicSetting;
 import com.carrotsearch.hppc.IntObjectHashMap;
 import com.carrotsearch.hppc.IntObjectMap;
 import com.carrotsearch.hppc.LongHashSet;
@@ -1029,8 +1031,13 @@ public abstract class World implements IBlockAccess {
 		boolean flag1 = this.isInsideBorder(worldborder, entityIn);
 		IBlockState iblockstate = Blocks.stone.getDefaultState();
 		BlockPos blockpos$mutableblockpos = new BlockPos();
+		boolean sweep = flag != flag1 && (!flag1 || (double) i >= worldborder.minX() && (double) j <= worldborder.maxX()
+				&& (double) i1 >= worldborder.minZ() && (double) j1 <= worldborder.maxZ());
+		if (sweep) {
+			ChunkAwareBlockCollisionSweeper.collect(this, entityIn, bb, arraylist, i, k - 1, i1, j, l, j1);
+		}
 
-		for (int k1 = i; k1 < j; ++k1) {
+		for (int k1 = i; k1 < j && !sweep; ++k1) {
 			for (int l1 = i1; l1 < j1; ++l1) {
 				if (this.isBlockLoaded(blockpos$mutableblockpos.func_181079_c(k1, 64, l1))) {
 					for (int i2 = k - 1; i2 < l; ++i2) {
@@ -2089,6 +2096,7 @@ public abstract class World implements IBlockAccess {
 			l = 7;
 		else if (l < 1)
 			l = 1;
+		l = Math.min(l, DynamicSetting.CHUNK_TICK_DISTANCE.get());
 
 		for (int i = 0; i < this.playerEntities.size(); ++i) {
 			EntityPlayer entityplayer = (EntityPlayer) this.playerEntities.get(i);

@@ -16,7 +16,11 @@ import net.minecraft.client.renderer.chunk.ListedRenderChunk;
 import net.minecraft.client.renderer.chunk.RenderChunk;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.EnumWorldBlockLayer;
+import net.minecraft.util.BlockPos;
 import reflex.perf.GpuTerrain;
+import reflex.perf.batch.ChunkBatch;
+import reflex.perf.chunks.ChunkMesher;
+import reflex.perf.chunks.ChunkWorkers;
 
 public class ChunkUpdateManager {
 
@@ -101,11 +105,13 @@ public class ChunkUpdateManager {
 			chunkUpdatesQueued = 0;
 			return false;
 		}else {
-			boolean flag = false;
+			ChunkWorkers.update();
+			boolean flag = ChunkWorkers.receive(this, timeout);
+			boolean busy = false;
 			long millis = EagRuntime.steadyTimeMillis();
 			List<ChunkCompileTaskGenerator> droppedUpdates = new LinkedList<>();
 			while(!queue.isEmpty()) {
-				ChunkCompileTaskGenerator generator = queue.remove(0);
+				ChunkCompileTaskGenerator generator = queue.remove(ChunkWorkers.running() && !busy ? nearest(entity) : 0);
 				
 				if(!generator.canExecuteYet()) {
 					if(millis - generator.goddamnFuckingTimeout < 60000l) {
@@ -114,8 +120,22 @@ public class ChunkUpdateManager {
 					continue;
 				}
 				
-				runGenerator(generator, entity);
-				flag = true;
+				int sent = ChunkWorkers.HERE;
+				if(ChunkWorkers.running() && generator.getType() == ChunkCompileTaskGenerator.Type.REBUILD_CHUNK) {
+					sent = busy ? ChunkWorkers.BUSY
+							: ChunkWorkers.send(generator.getRenderChunk().getWorld(), generator.getRenderChunk(), entity);
+				}
+				if(sent == ChunkWorkers.BUSY) {
+					busy = true;
+					droppedUpdates.add(generator);
+					continue;
+				}
+				if(sent == ChunkWorkers.SENT) {
+					generator.setStatus(ChunkCompileTaskGenerator.Status.DONE);
+				}else {
+					runGenerator(generator, entity);
+					flag = true;
+				}
 				
 				++chunkUpdatesTotal;
 				
@@ -125,6 +145,35 @@ public class ChunkUpdateManager {
 			}
 			queue.addAll(droppedUpdates);
 			return flag;
+		}
+	}
+
+	private int nearest(Entity entity) {
+		int found = 0;
+		int i = 0;
+		double least = Double.MAX_VALUE;
+		for(ChunkCompileTaskGenerator generator : queue) {
+			BlockPos pos = generator.getRenderChunk().getPosition();
+			double x = pos.getX() + 8 - entity.posX;
+			double y = pos.getY() + 8 - entity.posY;
+			double z = pos.getZ() + 8 - entity.posZ;
+			double away = x * x + y * y + z * z;
+			if(away < least) {
+				least = away;
+				found = i;
+			}
+			++i;
+		}
+		return found;
+	}
+
+	public void finish(RenderChunk chunk, int[] mesh, List<BlockPos> tiles) {
+		CompiledChunk compiledchunk = chunk.fill(mesh, tiles, renderCache);
+		for(int i = 0; i < ChunkMesher.LAYERS; ++i) {
+			EnumWorldBlockLayer layer = EnumWorldBlockLayer._VALUES[i];
+			if(!compiledchunk.isLayerEmpty(layer)) {
+				this.uploadChunk(layer, renderCache.getWorldRendererByLayer(layer), chunk, compiledchunk);
+			}
 		}
 	}
 
@@ -190,6 +239,11 @@ public class ChunkUpdateManager {
 
 	public void uploadChunk(final EnumWorldBlockLayer player, final WorldRenderer chunkRenderer,
 			final RenderChunk compiledChunkIn, final CompiledChunk parCompiledChunk) {
+		if (ChunkBatch.has(player)) {
+			ChunkBatch.upload(compiledChunkIn, player, chunkRenderer);
+			chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);
+			return;
+		}
 		if (GpuTerrain.on) {
 			GpuTerrain.upload(compiledChunkIn, player, chunkRenderer);
 			chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);

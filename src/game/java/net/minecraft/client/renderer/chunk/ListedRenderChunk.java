@@ -6,7 +6,11 @@ import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.util.BlockPos;
 import net.minecraft.util.EnumWorldBlockLayer;
 import net.minecraft.world.World;
+import java.util.List;
+
+import net.minecraft.client.renderer.RegionRenderCacheBuilder;
 import reflex.perf.GpuTerrain;
+import reflex.perf.batch.ChunkBatch;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -52,10 +56,21 @@ public class ListedRenderChunk extends RenderChunk {
 
 	public void rebuildChunk(float x, float y, float z, ChunkCompileTaskGenerator generator) {
 		super.rebuildChunk(x, y, z, generator);
+		this.clearEmpty(generator.getCompiledChunk());
+	}
+
+	public CompiledChunk fill(int[] mesh, List<BlockPos> tiles, RegionRenderCacheBuilder buffers) {
+		CompiledChunk built = super.fill(mesh, tiles, buffers);
+		this.clearEmpty(built);
+		return built;
+	}
+
+	private void clearEmpty(CompiledChunk built) {
 		EnumWorldBlockLayer[] layers = EnumWorldBlockLayer._VALUES;
 		for (int i = 0; i < layers.length; ++i) {
-			if (generator.getCompiledChunk().isLayerEmpty(layers[i])) {
+			if (built.isLayerEmpty(layers[i])) {
 				EaglercraftGPU.flushDisplayList(this.baseDisplayList[i]);
+				ChunkBatch.clear(this.index, layers[i]);
 				if (GpuTerrain.on) {
 					GpuTerrain.clear(this.index, layers[i]);
 				}

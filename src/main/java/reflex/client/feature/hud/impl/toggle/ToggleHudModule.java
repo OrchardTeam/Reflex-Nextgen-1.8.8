@@ -29,6 +29,7 @@ public class ToggleHudModule extends TextHud {
         addSetting(show);
         addSetting(brackets);
         addSetting(off);
+        addSetting(align);
         addLook();
         x = 2;
         y = 68;
@@ -63,11 +64,5 @@ public class ToggleHudModule extends TextHud {
     private String wrap(String name, String how) {
         String text = name + " (" + how + ")";
         return brackets.isOn() ? "[" + text + "]" : text;
-    }
-
-    public void draw() {
-        if (lines().length > 0) {
-            super.draw();
-        }
     }
 }

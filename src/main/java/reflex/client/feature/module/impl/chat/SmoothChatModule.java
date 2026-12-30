@@ -6,6 +6,7 @@
 package reflex.client.feature.module.impl.chat;
 
 import reflex.client.feature.module.Module;
+import reflex.client.feature.module.setting.SliderSetting;
 
 /**
  * The mod for smooth chat
@@ -13,9 +14,16 @@ import reflex.client.feature.module.Module;
 public class SmoothChatModule extends Module {
     private static SmoothChatModule instance;
 
+    private final SliderSetting speed = new SliderSetting("Speed", 100, 25, 300, "%");
+
     public SmoothChatModule() {
         super("Smooth Chat");
+        addSetting(speed);
         instance = this;
+    }
+
+    public static float speed() {
+        return instance.speed.value / 100.0F;
     }
 
     public static boolean on() {

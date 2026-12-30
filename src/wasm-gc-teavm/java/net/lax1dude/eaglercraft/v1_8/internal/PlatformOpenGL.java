@@ -658,6 +658,12 @@ public class PlatformOpenGL {
 	@Import(module = "platformOpenGL", name = "glDrawElements")
 	public static native void _wglDrawElements(int mode, int count, int type, int offset);
 
+	public static void _wglMultiDrawElements(int mode, int[] counts, int type, int[] offsets, int draws) {
+		for(int i = 0; i < draws; ++i) {
+			_wglDrawElements(mode, counts[i], type, offsets[i]);
+		}
+	}
+
 	@Import(module = "platformOpenGL", name = "glDrawRangeElements")
 	public static native void _wglDrawRangeElements(int mode, int start, int end, int count, int type, int offset);
 

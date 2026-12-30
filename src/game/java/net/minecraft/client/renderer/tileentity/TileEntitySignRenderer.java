@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import net.raphimc.immediatelyfast.feature.sign_text_buffering.SignTextCache;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import static net.lax1dude.eaglercraft.v1_8.opengl.ext.deferred.ExtGLEnums.*;
@@ -110,7 +111,8 @@ public class TileEntitySignRenderer extends TileEntitySpecialRenderer<TileEntity
 			}
 			IChatComponent[] signText = disableProfanityFilter ? tileentitysign.signText
 					: tileentitysign.getSignTextProfanityFilter();
-			for (int j = 0; j < signText.length; ++j) {
+			boolean cached = !DeferredStateManager.isInDeferredPass() && SignTextCache.render(tileentitysign, signText);
+			for (int j = 0; j < signText.length && !cached; ++j) {
 				if (signText[j] != null) {
 					IChatComponent ichatcomponent = signText[j];
 					List list = GuiUtilRenderComponents.func_178908_a(ichatcomponent, 90, fontrenderer, false, true);

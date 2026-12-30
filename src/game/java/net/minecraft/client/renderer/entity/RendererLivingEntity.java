@@ -40,6 +40,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.MathHelper;
 import reflex.client.feature.module.impl.hit.HitColorModule;
 import reflex.client.feature.module.impl.look.FreelookModule;
+import reflex.client.feature.module.impl.nametags.NametagsModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -508,7 +509,8 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 
 	protected boolean canRenderName(T entitylivingbase) {
 		EntityPlayerSP entityplayersp = Minecraft.getMinecraft().thePlayer;
-		if (EntityRendererHandler.hideNames() || ReplayHooks.isCamera() && entitylivingbase.isInvisible()) {
+		if (EntityRendererHandler.hideNames() || ReplayHooks.isCamera() && entitylivingbase.isInvisible()
+				|| NametagsModule.hides(entitylivingbase)) {
 			return false;
 		}
 		if (entitylivingbase instanceof EntityPlayer && entitylivingbase != entityplayersp) {
@@ -531,7 +533,9 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 			}
 		}
 
-		return Minecraft.isGuiEnabled() && entitylivingbase != this.renderManager.livingPlayer
+		return Minecraft.isGuiEnabled()
+				&& (entitylivingbase != this.renderManager.livingPlayer
+						|| NametagsModule.own(entitylivingbase, this.renderManager))
 				&& !entitylivingbase.isInvisibleToPlayer(entityplayersp) && entitylivingbase.riddenByEntity == null;
 	}
 

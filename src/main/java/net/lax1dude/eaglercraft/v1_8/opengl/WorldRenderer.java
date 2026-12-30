@@ -17,6 +17,7 @@
 package net.lax1dude.eaglercraft.v1_8.opengl;
 
 import net.lax1dude.eaglercraft.v1_8.internal.buffer.ByteBuffer;
+import net.caffeinemc.mods.sodium.client.render.chunk.data.ChunkMeshFaces;
 import net.lax1dude.eaglercraft.v1_8.internal.buffer.FloatBuffer;
 import net.lax1dude.eaglercraft.v1_8.internal.buffer.IntBuffer;
 import java.util.BitSet;
@@ -49,6 +50,9 @@ public class WorldRenderer {
 	private VertexFormat vertexFormat;
 	
 	private int vertexCount;
+	private static int[] faces = new int[0];
+	private static int[] sorted = new int[0];
+
 	private ByteBuffer byteBuffer;
 	private IntBuffer intBuffer;
 	private FloatBuffer floatBuffer;
@@ -531,6 +535,53 @@ public class WorldRenderer {
 			this.byteBuffer.position(0);
 			this.byteBuffer.limit(this.vertexCount * this.vertexFormat.attribStride);
 		}
+	}
+
+	public void reopen(VertexFormat format) {
+		this.isDrawing = false;
+		this.begin(7, format);
+	}
+
+	public void save(int[] to, int at) {
+		this.intBuffer.clear();
+		this.intBuffer.get(to, at, this.vertexCount * this.vertexFormat.attribStride >> 2);
+		this.intBuffer.clear();
+	}
+
+	public void load(int[] from, int at, int count, VertexFormat format) {
+		this.reopen(format);
+		int size = count * format.attribStride >> 2;
+		this.grow(size);
+		this.intBuffer.clear();
+		this.intBuffer.put(from, at, size);
+		this.intBuffer.clear();
+		this.vertexCount = count;
+		this.finishDrawing();
+	}
+
+	public void shift(float x, float y, float z) {
+		int stride = this.vertexFormat.attribStride >> 2;
+		for (int i = 0, l = this.vertexCount * stride; i < l; i += stride) {
+			this.floatBuffer.put(i, this.floatBuffer.get(i) + x);
+			this.floatBuffer.put(i + 1, this.floatBuffer.get(i + 1) + y);
+			this.floatBuffer.put(i + 2, this.floatBuffer.get(i + 2) + z);
+		}
+	}
+
+	public int[] sortFaces() {
+		int stride = this.vertexFormat.attribStride >> 2;
+		int size = this.vertexCount * stride;
+		if (faces.length < size) {
+			faces = new int[size * 2];
+			sorted = new int[size * 2];
+		}
+		this.intBuffer.clear();
+		this.intBuffer.get(faces, 0, size);
+		int[] ends = ChunkMeshFaces.sort(faces, sorted, this.vertexCount, stride);
+		this.intBuffer.clear();
+		this.intBuffer.put(sorted, 0, size);
+		this.intBuffer.clear();
+		return ends;
 	}
 
 	public ByteBuffer getByteBuffer() {

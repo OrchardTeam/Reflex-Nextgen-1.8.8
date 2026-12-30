@@ -8,6 +8,7 @@ package reflex.client.feature.module.impl.sneak;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import reflex.client.feature.module.Module;
+import reflex.client.feature.module.setting.SliderSetting;
 import velour.base.motion.Animation;
 import velour.v1.theme.Style;
 
@@ -20,8 +21,11 @@ public class SmoothSneak extends Module {
     private static SmoothSneak instance;
     private static float last;
 
+    private final SliderSetting speed = new SliderSetting("Speed", 100, 25, 300, "%");
+
     public SmoothSneak() {
         super("Smooth Sneak");
+        addSetting(speed);
         instance = this;
     }
 
@@ -32,6 +36,7 @@ public class SmoothSneak extends Module {
         boolean you = entity == Minecraft.getMinecraft().thePlayer;
 
         if (on && you && Math.abs(real - last) < 0.2f) {
+            eyes.speed(instance.speed.value);
             eyes.to(real);
         } else {
             eyes.set(real);

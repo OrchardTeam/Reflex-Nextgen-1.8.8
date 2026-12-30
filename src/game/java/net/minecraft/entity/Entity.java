@@ -54,6 +54,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import reflex.client.feature.module.impl.culling.CullState;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -139,6 +140,7 @@ public abstract class Entity implements ICommandSender {
 	public int serverPosY;
 	public int serverPosZ;
 	public boolean ignoreFrustumCheck;
+	public final CullState cullState = new CullState();
 	public boolean isAirBorne;
 	public int timeUntilPortal;
 	protected boolean inPortal;

@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import net.raphimc.immediatelyfast.feature.sign_text_buffering.SignTextCache;
 import fi.dy.masa.eagler.LitematicaHooks;
 import reflex.client.feature.module.impl.litematica.LitematicaModule;
 import com.replaymod.eagler.ReplayHooks;
@@ -204,10 +205,13 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.storage.ISaveFormat;
 import net.optifine.Config;
 import reflex.client.Reflex;
+import reflex.perf.chunks.ChunkMesher;
 import reflex.client.feature.gui.mainmenu.Loading;
 import reflex.client.feature.gui.mainmenu.MainMenu;
 import reflex.client.feature.gui.mainmenu.Servers;
 import reflex.client.feature.module.impl.pacing.FramePacingModule;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
+import reflex.client.feature.module.impl.chat.AutoGgModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -632,6 +636,7 @@ public class Minecraft implements IThreadListener {
 	}
 
 	public void refreshResources() {
+		SignTextCache.clearCache();
 		GlStateManager.recompileShaders();
 
 		ArrayList arraylist = Lists.newArrayList(this.defaultResourcePacks);
@@ -1149,6 +1154,7 @@ public class Minecraft implements IThreadListener {
 	public void runTick() throws IOException {
 		ReplayHooks.clientTick(true);
 		LitematicaModule.tick();
+		AutoGgModule.tick();
 		LitematicaHooks.tickStart();
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
@@ -1574,6 +1580,9 @@ public class Minecraft implements IThreadListener {
 					this.playerController.onStoppedUsingItem(this.thePlayer);
 				}
 
+				AnimationsModule.punch(this.thePlayer, this.objectMouseOver, this.currentScreen == null
+						&& this.inGameHasFocus && this.gameSettings.keyBindAttack.isKeyDown());
+
 				while (this.gameSettings.keyBindAttack.isPressed()) {
 					;
 				}
@@ -1983,7 +1992,7 @@ public class Minecraft implements IThreadListener {
 	 */
 	public static boolean isAmbientOcclusionEnabled() {
 		if (theMinecraft == null)
-			return false;
+			return ChunkMesher.smooth;
 		GameSettings g = theMinecraft.gameSettings;
 		return g.ambientOcclusion != 0 && !g.shadersAODisable;
 	}

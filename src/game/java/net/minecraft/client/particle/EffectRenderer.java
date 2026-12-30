@@ -1,5 +1,7 @@
 package net.minecraft.client.particle;
 
+import me.fzzyhmstrs.particle_core.PcConfig;
+import net.minecraft.util.Vec3;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -37,6 +39,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.ReportedException;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
+import reflex.client.feature.module.impl.particles.ParticlesModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -146,7 +149,9 @@ public class EffectRenderer {
 	}
 
 	public void emitParticleAtEntity(Entity entityIn, EnumParticleTypes particleTypes) {
-		this.particleEmitters.add(new EntityParticleEmitter(this.worldObj, entityIn, particleTypes));
+		for (int i = 0, l = ParticlesModule.times(particleTypes); i < l; ++i) {
+			this.particleEmitters.add(new EntityParticleEmitter(this.worldObj, entityIn, particleTypes));
+		}
 	}
 
 	/**+
@@ -155,7 +160,7 @@ public class EffectRenderer {
 	public EntityFX spawnEffectParticle(int particleId, double parDouble1, double parDouble2, double parDouble3,
 			double parDouble4, double parDouble5, double parDouble6, int... parArrayOfInt) {
 		IParticleFactory iparticlefactory = this.particleTypes.get(particleId);
-		if (iparticlefactory != null) {
+		if (iparticlefactory != null && ParticlesModule.shows(particleId)) {
 			EntityFX entityfx = iparticlefactory.getEntityFX(particleId, this.worldObj, parDouble1, parDouble2,
 					parDouble3, parDouble4, parDouble5, parDouble6, parArrayOfInt);
 			if (entityfx != null) {
@@ -168,6 +173,7 @@ public class EffectRenderer {
 	}
 
 	public void addEffect(EntityFX effect) {
+		ParticlesModule.size(effect);
 		int i = effect.getFXLayer();
 		int j = effect.getAlpha() != 1.0F ? 0 : 1;
 		if (this.fxLayers[i][j].size() >= 4000) {
@@ -178,6 +184,7 @@ public class EffectRenderer {
 	}
 
 	public void updateEffects() {
+		PcConfig.clearLight();
 		for (int i = 0; i < 4; ++i) {
 			this.updateEffectLayer(i);
 		}
@@ -218,6 +225,7 @@ public class EffectRenderer {
 
 	private void tickParticle(final EntityFX parEntityFX) {
 		try {
+			parEntityFX.cachedLight = -1;
 			parEntityFX.onUpdate();
 		} catch (Throwable throwable) {
 			CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Ticking Particle");
@@ -259,6 +267,9 @@ public class EffectRenderer {
 		EntityFX.interpPosX = entityIn.lastTickPosX + (entityIn.posX - entityIn.lastTickPosX) * (double) partialTicks;
 		EntityFX.interpPosY = entityIn.lastTickPosY + (entityIn.posY - entityIn.lastTickPosY) * (double) partialTicks;
 		EntityFX.interpPosZ = entityIn.lastTickPosZ + (entityIn.posZ - entityIn.lastTickPosZ) * (double) partialTicks;
+		Vec3 eyes = ActiveRenderInfo.getPosition();
+		PcConfig.setupParticleViewDistance(EntityFX.interpPosX + eyes.xCoord, EntityFX.interpPosY + eyes.yCoord,
+				EntityFX.interpPosZ + eyes.zCoord);
 		if (!DeferredStateManager.isDeferredRenderer()) {
 			GlStateManager.enableBlend();
 			GlStateManager.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -314,6 +325,9 @@ public class EffectRenderer {
 
 					for (int k = 0; k < this.fxLayers[i][j].size(); ++k) {
 						final EntityFX entityfx = (EntityFX) this.fxLayers[i][j].get(k);
+						if (!PcConfig.shouldRenderParticle(entityfx)) {
+							continue;
+						}
 
 						try {
 							if (acceleratedParticleRenderer == null
@@ -397,7 +411,7 @@ public class EffectRenderer {
 	}
 
 	public void addBlockDestroyEffects(BlockPos pos, IBlockState state) {
-		if (state.getBlock().getMaterial() != Material.air) {
+		if (ParticlesModule.blocks() && state.getBlock().getMaterial() != Material.air) {
 			state = state.getBlock().getActualState(state, this.worldObj, pos);
 			byte b0 = 4;
 
@@ -421,6 +435,9 @@ public class EffectRenderer {
 	 * Adds block hit particles for the specified block
 	 */
 	public void addBlockHitEffects(BlockPos pos, EnumFacing side) {
+		if (!ParticlesModule.blocks()) {
+			return;
+		}
 		IBlockState iblockstate = this.worldObj.getBlockState(pos);
 		Block block = iblockstate.getBlock();
 		if (block.getRenderType() != -1) {

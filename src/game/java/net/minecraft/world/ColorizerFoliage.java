@@ -30,6 +30,10 @@ public class ColorizerFoliage {
 		foliageBuffer = parArrayOfInt;
 	}
 
+	public static int[] getFoliageBiomeColorizer() {
+		return foliageBuffer;
+	}
+
 	/**+
 	 * Gets foliage color from temperature and humidity. Args:
 	 * temperature, humidity

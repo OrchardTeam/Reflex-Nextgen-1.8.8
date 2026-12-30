@@ -143,6 +143,23 @@ public class ViewFrustum {
 
 	}
 
+	public RenderChunk getRenderSection(int x, int y, int z) {
+		if (y < 0 || y >= this.countChunksY) {
+			return null;
+		}
+		int i = x % this.countChunksX;
+		if (i < 0) {
+			i += this.countChunksX;
+		}
+		int k = z % this.countChunksZ;
+		if (k < 0) {
+			k += this.countChunksZ;
+		}
+		RenderChunk section = this.renderChunks[(k * this.countChunksY + y) * this.countChunksX + i];
+		BlockPos pos = section.getPosition();
+		return pos.getX() >> 4 == x && pos.getZ() >> 4 == z ? section : null;
+	}
+
 	protected RenderChunk getRenderChunk(BlockPos pos) {
 		int i = MathHelper.bucketInt(pos.getX(), 16);
 		int j = MathHelper.bucketInt(pos.getY(), 16);

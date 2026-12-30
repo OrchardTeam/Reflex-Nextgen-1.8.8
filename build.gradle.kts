@@ -38,7 +38,8 @@ sourceSets {
 			"replaymod/ReplayStudio/src/main/java",
 			"litematica/src/main/java",
 			"litematica/src/shim/java",
-			"litematica/malilib/src/main/java"
+			"litematica/malilib/src/main/java",
+			"perf/src/main/java"
 		)
 	}
 }

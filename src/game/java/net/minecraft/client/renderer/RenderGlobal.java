@@ -104,7 +104,12 @@ import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.Chunk;
 import net.optifine.CustomSky;
 import reflex.client.feature.module.impl.pacing.FramePacingModule;
+import net.caffeinemc.mods.sodium.client.render.chunk.occlusion.OcclusionCuller;
+import reflex.client.feature.module.impl.sodium.SodiumModule;
 import reflex.perf.GpuTerrain;
+import reflex.perf.batch.ChunkBatch;
+import reflex.client.feature.module.impl.culling.EntityCullingModule;
+import reflex.client.feature.module.impl.overlay.BlockOverlayModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -143,6 +148,8 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	 * List of OpenGL lists for the current render pass
 	 */
 	private List<RenderGlobal.ContainerLocalRenderInformation> renderInfos = Lists.newArrayListWithCapacity(69696);
+	private final OcclusionCuller occlusionCuller = new OcclusionCuller();
+	private RenderGlobal.ContainerLocalRenderInformation[] sections = new RenderGlobal.ContainerLocalRenderInformation[0];
 	private final Set<TileEntity> field_181024_n = Sets.newHashSet();
 	private ViewFrustum viewFrustum;
 	private int glSunList = -1;
@@ -493,8 +500,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 			}
 
 			GpuTerrain.start(this.renderDistanceChunks, this.mc.gameSettings.enableDynamicLights);
+			ChunkBatch.start((this.renderDistanceChunks * 2 + 1) * (this.renderDistanceChunks * 2 + 1) * 16);
 			this.viewFrustum = new ViewFrustum(this.theWorld, this.mc.gameSettings.renderDistanceChunks, this,
 					this.renderChunkFactory);
+			this.sections = new RenderGlobal.ContainerLocalRenderInformation[this.viewFrustum.renderChunks.length];
 			if (this.theWorld != null) {
 				Entity entity = this.mc.getRenderViewEntity();
 				if (entity != null) {
@@ -613,6 +622,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 			this.mc.entityRenderer.enableLightmap();
 			List list = this.theWorld.getLoadedEntityList();
 			this.countEntitiesTotal = list.size();
+			EntityCullingModule.frame(this.theWorld, d3, d4, d5);
 
 			if (!DeferredStateManager.isDeferredRenderer()) {
 				for (int i = 0; i < this.theWorld.weatherEffects.size(); ++i) {
@@ -663,6 +673,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 									|| flag3)
 									&& (entity2.posY < 0.0D || entity2.posY >= 256.0D
 											|| this.theWorld.isBlockLoaded(new BlockPos(entity2)))) {
+								if (EntityCullingModule.hides(entity2, partialTicks)) {
+									++this.countEntitiesHidden;
+									break;
+								}
 								++this.countEntitiesRendered;
 								this.renderManager.renderEntitySimple(entity2, partialTicks);
 								break;
@@ -685,8 +699,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 						.getTileEntities();
 				if (!list1.isEmpty()) {
 					for (int m = 0, n = list1.size(); m < n; ++m) {
-						TileEntityRendererDispatcher.instance.renderTileEntity((TileEntity) list1.get(m), partialTicks,
-								-1);
+						TileEntity tile = (TileEntity) list1.get(m);
+						if (!EntityCullingModule.hides(tile)) {
+							TileEntityRendererDispatcher.instance.renderTileEntity(tile, partialTicks, -1);
+						}
 					}
 				}
 			}
@@ -914,7 +930,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		if (ChunkLoadingRenderGlobal.setupTerrain(viewEntity, partialTicks, camera, playerSpectator)) {
 			return;
 		}
-		if (this.mc.gameSettings.renderDistanceChunks != this.renderDistanceChunks) {
+		if (this.mc.gameSettings.renderDistanceChunks != this.renderDistanceChunks || ChunkBatch.outdated()) {
 			this.loadRenderers();
 		}
 
@@ -965,7 +981,16 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		this.lastViewEntityYaw = (double) viewEntity.rotationYaw;
 		this.lastViewProjMatrixFOV = this.mc.entityRenderer.currentProjMatrixFOV;
 		boolean flag = this.debugFixedClippingHelper != null;
-		if (!flag && this.displayListEntitiesDirty) {
+		if (!flag && this.displayListEntitiesDirty && SodiumModule.search()) {
+			this.displayListEntitiesDirty = false;
+			this.renderInfos.clear();
+			boolean seeThrough = !this.mc.renderChunksMany
+					|| playerSpectator && this.theWorld.getBlockState(blockpos1).getBlock().isOpaqueCube();
+			this.occlusionCuller.findVisible(this::addSection, this.viewFrustum, camera, d3,
+					d4 + (double) viewEntity.getEyeHeight(), d5,
+					SodiumModule.fog() && this.mc.gameSettings.fog ? this.renderDistanceChunks * 16 + 16 : 8192.0F,
+					this.renderDistanceChunks, !seeThrough);
+		} else if (!flag && this.displayListEntitiesDirty) {
 			this.displayListEntitiesDirty = false;
 			this.renderInfos = Lists.newArrayList();
 			LinkedList linkedlist = Lists.newLinkedList();
@@ -1067,6 +1092,15 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		}
 
 		this.chunksToUpdate.addAll(set);
+	}
+
+	private void addSection(RenderChunk section) {
+		RenderGlobal.ContainerLocalRenderInformation info = this.sections[section.index];
+		if (info == null || info.renderChunk != section) {
+			info = new RenderGlobal.ContainerLocalRenderInformation(section, (EnumFacing) null, 0);
+			this.sections[section.index] = info;
+		}
+		this.renderInfos.add(info);
 	}
 
 	private void setupGpuTerrain(double x, double y, double z, BlockPos eye, ICamera camera, boolean playerSpectator) {
@@ -1236,6 +1270,13 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		}
 
 		int l = 0;
+		boolean batched = ChunkBatch.has(blockLayerIn);
+		if (batched) {
+			Vec3 eyes = ActiveRenderInfo.getPosition();
+			ChunkBatch.look(entityIn.lastTickPosX + (entityIn.posX - entityIn.lastTickPosX) * partialTicks + eyes.xCoord,
+					entityIn.lastTickPosY + (entityIn.posY - entityIn.lastTickPosY) * partialTicks + eyes.yCoord,
+					entityIn.lastTickPosZ + (entityIn.posZ - entityIn.lastTickPosZ) * partialTicks + eyes.zCoord);
+		}
 		boolean flag = blockLayerIn == EnumWorldBlockLayer.TRANSLUCENT;
 		int i1 = flag ? this.renderInfos.size() - 1 : 0;
 		int i = flag ? -1 : this.renderInfos.size();
@@ -1246,8 +1287,21 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 					.get(j)).renderChunk;
 			if (!renderchunk.getCompiledChunk().isLayerEmpty(blockLayerIn)) {
 				++l;
-				this.renderContainer.addRenderChunk(renderchunk, blockLayerIn);
+				if (batched) {
+					ChunkBatch.add(renderchunk, blockLayerIn);
+				} else {
+					this.renderContainer.addRenderChunk(renderchunk, blockLayerIn);
+				}
 			}
+		}
+
+		if (batched) {
+			this.mc.entityRenderer.enableLightmap();
+			ChunkBatch.draw(entityIn.lastTickPosX + (entityIn.posX - entityIn.lastTickPosX) * partialTicks,
+					entityIn.lastTickPosY + (entityIn.posY - entityIn.lastTickPosY) * partialTicks,
+					entityIn.lastTickPosZ + (entityIn.posZ - entityIn.lastTickPosZ) * partialTicks);
+			this.mc.entityRenderer.disableLightmap();
+			return l;
 		}
 
 		this.renderBlockLayer(blockLayerIn);
@@ -1791,6 +1845,10 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 	 */
 	public void drawSelectionBox(EntityPlayer player, MovingObjectPosition movingObjectPositionIn, int partialTicks,
 			float parFloat1) {
+		if (partialTicks == 0
+				&& BlockOverlayModule.draw(this.theWorld, player, movingObjectPositionIn, parFloat1)) {
+			return;
+		}
 		if (partialTicks == 0 && movingObjectPositionIn != null
 				&& movingObjectPositionIn.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
 			GlStateManager.enableBlend();

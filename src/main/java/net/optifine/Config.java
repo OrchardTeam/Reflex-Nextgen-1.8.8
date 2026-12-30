@@ -45,7 +45,7 @@ public class Config {
 	}
 
 	public static boolean isBetterGrass() {
-		return gameSettings.betterGrassOF != 0;
+		return gameSettings != null && gameSettings.betterGrassOF != 0;
 	}
 
 	public static boolean isBetterGrassFancy() {
@@ -53,11 +53,11 @@ public class Config {
 	}
 
 	public static boolean isBetterSnow() {
-		return gameSettings.betterGrassOF != 0;
+		return gameSettings != null && gameSettings.betterGrassOF != 0;
 	}
 
 	public static boolean isConnectedTextures() {
-		return gameSettings.connectedTexturesOF != 0;
+		return gameSettings != null && gameSettings.connectedTexturesOF != 0;
 	}
 
 	public static boolean isConnectedTexturesFancy() {
@@ -69,7 +69,7 @@ public class Config {
 	}
 
 	public static boolean isTreesSmart() {
-		return (gameSettings.fancyGraphics || gameSettings.shaders) && gameSettings.smartLeavesOF;
+		return gameSettings != null && (gameSettings.fancyGraphics || gameSettings.shaders) && gameSettings.smartLeavesOF;
 	}
 
 	public static boolean isCullFacesLeaves() {

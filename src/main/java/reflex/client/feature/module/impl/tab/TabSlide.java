@@ -43,7 +43,7 @@ public class TabSlide {
         long now = Minecraft.getSystemTime();
 
         //How far to mvoe since last frame
-        float step = Math.min(0.1f, (now - last) / TIME);
+        float step = Math.min(0.1f, (now - last) / TIME * TabSlideModule.speed());
         last = now;
 
         //Down while tab is held, back up when u let go

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import reflex.client.feature.module.impl.debug.DebugCacheModule;
 import fi.dy.masa.eagler.LitematicaHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -305,7 +306,7 @@ public class GuiOverlayDebug extends Gui {
 	}
 
 	protected void renderDebugInfoLeft() {
-		List list = this.call();
+		List list = DebugCacheModule.left(this::call);
 
 		for (int i = 0; i < list.size(); ++i) {
 			String s = (String) list.get(i);
@@ -322,7 +323,7 @@ public class GuiOverlayDebug extends Gui {
 	}
 
 	protected void renderDebugInfoRight(ScaledResolution parScaledResolution) {
-		List list = this.getDebugInfoRight();
+		List list = DebugCacheModule.right(this::getDebugInfoRight);
 
 		for (int i = 0; i < list.size(); ++i) {
 			String s = (String) list.get(i);

@@ -14,7 +14,7 @@ import reflex.client.feature.module.setting.SwitchSetting;
  * Shows your fps
  */
 public class FpsModule extends TextHud {
-    private final Setting text = new Setting("Text", "FPS: 60", "60 FPS", "60");
+    private final Setting text = new Setting("Text", "FPS: 60", "60 FPS", "60", "[60 FPS]");
     private final SwitchSetting lower = new SwitchSetting("lower fps", false);
 
     public FpsModule() {

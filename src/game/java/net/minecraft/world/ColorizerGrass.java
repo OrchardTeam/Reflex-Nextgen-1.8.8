@@ -30,6 +30,10 @@ public class ColorizerGrass {
 		grassBuffer = parArrayOfInt;
 	}
 
+	public static int[] getGrassBiomeColorizer() {
+		return grassBuffer;
+	}
+
 	/**+
 	 * Gets grass color from temperature and humidity. Args:
 	 * temperature, humidity

@@ -33,6 +33,8 @@ import static net.lax1dude.eaglercraft.v1_8.internal.PlatformOpenGL.*;
 
 import net.lax1dude.eaglercraft.v1_8.EagRuntime;
 
+import reflex.perf.ScaledWorld;
+
 public class EffectPipelineFXAA {
 
 	private static final Logger logger = LogManager.getLogger("EffectPipelineFXAA");
@@ -157,7 +159,7 @@ public class EffectPipelineFXAA {
 	}
 
 	public static void end() {
-		_wglBindFramebuffer(_GL_FRAMEBUFFER, null);
+		_wglBindFramebuffer(_GL_FRAMEBUFFER, ScaledWorld.target());
 
 		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
 

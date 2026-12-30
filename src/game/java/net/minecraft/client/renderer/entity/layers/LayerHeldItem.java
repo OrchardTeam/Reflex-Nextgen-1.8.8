@@ -12,6 +12,7 @@ import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -55,7 +56,7 @@ public class LayerHeldItem implements LayerRenderer<EntityLivingBase> {
 			((ModelBiped) this.livingEntityRenderer.getMainModel()).postRenderArm(0.0625F);
 			GlStateManager.translate(-0.0625F, 0.4375F, 0.0625F);
 			if (entitylivingbase instanceof EntityPlayer && ((EntityPlayer) entitylivingbase).fishEntity != null) {
-				itemstack = new ItemStack(Items.fishing_rod, 0);
+				itemstack = new ItemStack(AnimationsModule.stick() ? Items.stick : Items.fishing_rod, 0);
 			}
 
 			Item item = itemstack.getItem();

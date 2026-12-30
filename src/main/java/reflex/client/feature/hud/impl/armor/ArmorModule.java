@@ -22,7 +22,6 @@ import reflex.client.feature.module.Setting;
 import reflex.client.feature.module.setting.ColorSetting;
 import reflex.client.feature.module.setting.SwitchSetting;
 import velour.base.color.Colors;
-import velour.base.draw.Rects;
 
 public class ArmorModule extends Module {
     private final Setting layout = new Setting("Layout", "Down", "Across");
@@ -48,6 +47,7 @@ public class ArmorModule extends Module {
         addSetting(background);
         back = new Background(this, 0xFF000000, 45);
         back.onlyWhen(background, 1);
+        back.addBox(this);
         anchor = 5;
         x = -2;
     }
@@ -112,8 +112,8 @@ public class ArmorModule extends Module {
         Minecraft mc = Minecraft.getMinecraft();
         FontRenderer font = mc.fontRendererObj;
         List<ItemStack> items = items();
-        if (background.isOn() && !mini && !items.isEmpty()) {
-            Rects.rounded(x - 2, y - 2, getWidth() + 4, getHeight() + 4, 3, back.get());
+        if (!mini && !items.isEmpty()) {
+            back.box(x, y, getWidth(), getHeight(), background.isOn());
         }
 
         int left = x;

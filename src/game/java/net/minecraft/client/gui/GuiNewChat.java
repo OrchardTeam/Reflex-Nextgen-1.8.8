@@ -15,6 +15,7 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import reflex.client.feature.module.impl.chat.SmoothChat;
 import reflex.client.feature.module.impl.chat.SmoothChatModule;
+import reflex.client.feature.module.impl.chat.ChatExtrasModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -107,11 +108,11 @@ public class GuiNewChat extends Gui {
 									SmoothChat.startCut(this.getCutEdge(i1 + this.scrollPos, i, cut));
 								}
 
-								drawRect(b0, i2 - 9, b0 + l + 4, i2, l1 / 2 << 24);
+								drawRect(b0, i2 - 9, b0 + l + 4, i2, ChatExtrasModule.back(l1));
 								String s = chatline.getChatComponent().getFormattedText();
 								GlStateManager.enableBlend();
-								this.mc.fontRendererObj.drawStringWithShadow(s, (float) b0, (float) (i2 - 8),
-										16777215 + (l1 << 24));
+								this.mc.fontRendererObj.drawString(s, (float) b0, (float) (i2 - 8), 16777215 + (l1 << 24),
+										ChatExtrasModule.shadow());
 								GlStateManager.disableAlpha();
 								GlStateManager.disableBlend();
 
@@ -179,13 +180,14 @@ public class GuiNewChat extends Gui {
 	 * an existing Chat Line of that ID from the GUI
 	 */
 	public void printChatMessageWithOptionalDeletion(IChatComponent parIChatComponent, int parInt1) {
+		parInt1 = ChatExtrasModule.id(parIChatComponent, parInt1);
 		SmoothChat.newMessage();
-		this.setChatLine(parIChatComponent, parInt1, this.mc.ingameGUI.getUpdateCounter(), false);
+		this.setChatLine(ChatExtrasModule.change(parIChatComponent, parInt1), parInt1, this.mc.ingameGUI.getUpdateCounter(), false);
 		logger.info("[CHAT] " + parIChatComponent.getUnformattedText());
 	}
 
 	private void setChatLine(IChatComponent parIChatComponent, int parInt1, int parInt2, boolean parFlag) {
-		if (parInt1 != 0) {
+		if (parInt1 != 0 && !parFlag) {
 			this.deleteChatLine(parInt1);
 		}
 
@@ -202,14 +204,14 @@ public class GuiNewChat extends Gui {
 			this.field_146253_i.add(0, new ChatLine(parInt2, (IChatComponent) list.get(j), parInt1));
 		}
 
-		while (this.field_146253_i.size() > 100) {
+		while (this.field_146253_i.size() > ChatExtrasModule.history()) {
 			this.field_146253_i.remove(this.field_146253_i.size() - 1);
 		}
 
 		if (!parFlag) {
 			this.chatLines.add(0, new ChatLine(parInt2, parIChatComponent, parInt1));
 
-			while (this.chatLines.size() > 100) {
+			while (this.chatLines.size() > ChatExtrasModule.history()) {
 				this.chatLines.remove(this.chatLines.size() - 1);
 			}
 		}
@@ -271,6 +273,31 @@ public class GuiNewChat extends Gui {
 			this.isScrolled = false;
 		}
 
+	}
+
+	public IChatComponent getMessage(int parInt1, int parInt2) {
+		int i = this.mc.scaledResolution.getScaleFactor();
+		int j = MathHelper.floor_float((float) (parInt1 / i - 3) / this.getChatScale());
+		int k = MathHelper.floor_float((float) (parInt2 / i - 27) / this.getChatScale());
+		int l = Math.min(this.getLineCount(), this.field_146253_i.size());
+		if (j < 0 || k < 0 || j > MathHelper.floor_float((float) this.getChatWidth() / this.getChatScale())
+				|| k >= 9 * l) {
+			return null;
+		}
+
+		int i1 = k / 9 + this.scrollPos;
+		if (i1 >= this.field_146253_i.size()) {
+			return null;
+		}
+
+		ChatLine chatline = (ChatLine) this.field_146253_i.get(i1);
+		for (ChatLine chatline1 : this.chatLines) {
+			if (chatline.getChatLineID() != 0 && chatline1.getChatLineID() == chatline.getChatLineID()) {
+				return chatline1.getChatComponent();
+			}
+		}
+
+		return chatline.getChatComponent();
 	}
 
 	/**+

@@ -6,6 +6,7 @@
 package reflex.client.feature.module.impl.zoom;
 
 import reflex.client.feature.module.Module;
+import reflex.client.feature.module.setting.SliderSetting;
 import velour.base.motion.Animation;
 import velour.v1.theme.Style;
 
@@ -17,8 +18,11 @@ public class SmoothZoomModule extends Module {
 
     private static SmoothZoomModule instance;
 
+    private final SliderSetting speed = new SliderSetting("Speed", 100, 25, 300, "%");
+
     public SmoothZoomModule() {
         super("Smooth Zoom");
+        addSetting(speed);
         instance = this;
         enabled = true;
     }
@@ -27,6 +31,7 @@ public class SmoothZoomModule extends Module {
         if (instance == null || !instance.enabled || zoom.get() == 0) {
             zoom.set(fov);
         } else {
+            zoom.speed(instance.speed.value);
             zoom.to(fov);
         }
         return (float) zoom.get();

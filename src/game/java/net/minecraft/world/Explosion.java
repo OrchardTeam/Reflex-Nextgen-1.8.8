@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import net.caffeinemc.mods.lithium.common.world.explosions.ExplosionBlockRaycast;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -90,9 +91,13 @@ public class Explosion {
 	 */
 	public void doExplosionA() {
 		HashSet hashset = Sets.newHashSet();
-		boolean flag = true;
+		boolean flag = this.explosionSize > ExplosionBlockRaycast.MAX_SIZE;
+		if (!flag) {
+			new ExplosionBlockRaycast(this, this.worldObj, this.exploder, this.explosionSize, this.explosionX,
+					this.explosionY, this.explosionZ).collectBlocks(this.affectedBlockPositions);
+		}
 
-		for (int i = 0; i < 16; ++i) {
+		for (int i = 0; i < 16 && flag; ++i) {
 			for (int j = 0; j < 16; ++j) {
 				for (int k = 0; k < 16; ++k) {
 					if (i == 0 || i == 15 || j == 0 || j == 15 || k == 0 || k == 15) {

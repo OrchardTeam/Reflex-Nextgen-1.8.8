@@ -37,6 +37,12 @@ import net.lax1dude.eaglercraft.v1_8.log4j.LogManager;
 import net.lax1dude.eaglercraft.v1_8.log4j.Logger;
 import net.lax1dude.eaglercraft.v1_8.opengl.EaglercraftGPU;
 
+import org.teavm.jso.JSBody;
+import org.teavm.jso.JSObject;
+import org.teavm.jso.typedarrays.Int32Array;
+
+import net.lax1dude.eaglercraft.v1_8.internal.teavm.TeaVMUtils;
+
 public class PlatformOpenGL {
 	
 	private static final Logger logger = LogManager.getLogger("PlatformOpenGL");
@@ -58,6 +64,7 @@ public class PlatformOpenGL {
 	static boolean hasWEBGLDebugRendererInfo = false;
 
 	static WebGLANGLEInstancedArrays ANGLEInstancedArrays = null;
+	static JSObject multiDraw = null;
 	static WebGLOESVertexArrayObject OESVertexArrayObject = null;
 
 	static boolean hasFBO16FSupport = false;
@@ -80,6 +87,7 @@ public class PlatformOpenGL {
 		if(ctx != null) {
 			glesVers = glesVersIn;
 			boolean allowExts = ((TeaVMClientConfigAdapter)PlatformRuntime.getClientConfigAdapter()).isUseWebGLExtTeaVM();
+			multiDraw = allowExts && glesVersIn >= 300 ? ctx.getExtension("WEBGL_multi_draw") : null;
 			if(allowExts) {
 				ANGLEInstancedArrays = glesVersIn == 200 ? (WebGLANGLEInstancedArrays) ctx.getExtension("ANGLE_instanced_arrays") : null;
 				hasANGLEInstancedArrays = glesVersIn == 200 && ANGLEInstancedArrays != null;
@@ -605,6 +613,19 @@ public class PlatformOpenGL {
 		//checkErr("_wglDrawElements(" + mode + ", " + count + ", " + type + ", " + offset + ");");
 	}
 	
+	@JSBody(params = { "ext", "mode", "counts", "type", "offsets", "draws" }, script = "ext.multiDrawElementsWEBGL(mode, counts, 0, type, offsets, 0, draws);")
+	private static native void multiDrawElements(JSObject ext, int mode, Int32Array counts, int type, Int32Array offsets, int draws);
+
+	public static void _wglMultiDrawElements(int mode, int[] counts, int type, int[] offsets, int draws) {
+		if(multiDraw != null) {
+			multiDrawElements(multiDraw, mode, TeaVMUtils.unwrapIntArray(counts), type, TeaVMUtils.unwrapIntArray(offsets), draws);
+			return;
+		}
+		for(int i = 0; i < draws; ++i) {
+			_wglDrawElements(mode, counts[i], type, offsets[i]);
+		}
+	}
+
 	public static void _wglDrawRangeElements(int mode, int start, int end, int count, int type, int offset) {
 		ctx.drawRangeElements(mode, start, end, count, type, offset);
 		//checkErr("_wglDrawRangeElements(" + mode + ", " + start + ", " + end + ", " + count + ", " + type + ", " + offset + ");");

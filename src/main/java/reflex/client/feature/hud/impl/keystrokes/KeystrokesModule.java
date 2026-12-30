@@ -12,6 +12,7 @@ import net.minecraft.client.settings.KeyBinding;
 import reflex.client.feature.hud.Background;
 import reflex.client.feature.module.Module;
 import reflex.client.feature.module.setting.ColorSetting;
+import reflex.client.feature.module.setting.SliderSetting;
 import reflex.client.feature.module.setting.SwitchSetting;
 import velour.base.color.Colors;
 import velour.base.draw.Rects;
@@ -26,6 +27,8 @@ public class KeystrokesModule extends Module {
     private final SwitchSetting space = new SwitchSetting("Space bar", true);
     private final SwitchSetting shadow = new SwitchSetting("Shadow", true);
     private final ColorSetting pressed = new ColorSetting("Pressed color", 0xFFFFFFFF);
+    private final ColorSetting pressedText = new ColorSetting("Pressed text color", 0xFFFFFFFF);
+    private final SliderSetting round = new SliderSetting("Rounding", (int) Style.ROUND, 0, 10, "");
     private final Background back;
     private final Animation[] light = new Animation[7];
 
@@ -37,6 +40,8 @@ public class KeystrokesModule extends Module {
         addSetting(shadow);
         back = new Background(this, 0xFFFFFFFF, 14);
         addSetting(pressed);
+        addSetting(pressedText);
+        addSetting(round);
         for (int i = 0; i < light.length; i++) {
             light[i] = Style.slide();
         }
@@ -68,13 +73,14 @@ public class KeystrokesModule extends Module {
 
     private void key(int index, KeyBinding bind, String label, int left, int top, int width, int height) {
         light[index].to(bind.isKeyDown() ? 1 : 0);
-        Rects.rounded(x + left, y + top, width, height, Style.ROUND,
+        Rects.rounded(x + left, y + top, width, height, Math.min(round.value, height / 2.0),
                 Colors.mix(back.get(), Colors.fade(pressed.color(), 0.64), light[index].get()));
 
         FontRenderer font = Minecraft.getMinecraft().fontRendererObj;
         String text = label == null ? GameSettings.getKeyDisplayString(bind.getKeyCode()) : label;
         float middle = x + left + (width - font.getStringWidth(text)) / 2 + (text.length() == 1 ? 1 : 0);
-        font.drawString(text, middle, (float) (y + top + (height - 7) / 2), color.color(), shadow.isOn());
+        font.drawString(text, middle, (float) (y + top + (height - 7) / 2),
+                Colors.mix(color.color(), pressedText.color(), light[index].get()), shadow.isOn());
     }
 
     public int getWidth() {

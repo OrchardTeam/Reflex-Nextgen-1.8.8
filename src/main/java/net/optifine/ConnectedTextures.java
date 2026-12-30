@@ -322,6 +322,27 @@ public class ConnectedTextures {
 		}
 	}
 
+	public static boolean changes(Block block, IBakedModel model) {
+		int id = Block.getIdFromBlock(block);
+		if (blockProperties != null && id < blockProperties.length && blockProperties[id] != null) {
+			return true;
+		}
+		if (tileProperties == null) {
+			return false;
+		}
+		List<BakedQuad> quads = new ArrayList<BakedQuad>(model.getGeneralQuads());
+		for (EnumFacing face : EnumFacing._VALUES) {
+			quads.addAll(model.getFaceQuads(face));
+		}
+		for (BakedQuad quad : quads) {
+			int icon = quad.getSprite() == null ? -1 : quad.getSprite().getIndexInMap();
+			if (icon >= 0 && icon < tileProperties.length && tileProperties[icon] != null) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static BakedQuad[] getConnectedTextureSingle(IBlockAccess blockAccess, IBlockState blockState,
 			BlockPos blockPos, EnumFacing facing, BakedQuad quad, boolean checkBlocks, int pass, RenderEnv renderEnv) {
 		Block block = blockState.getBlock();

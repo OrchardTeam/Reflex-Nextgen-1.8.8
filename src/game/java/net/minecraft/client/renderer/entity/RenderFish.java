@@ -9,6 +9,7 @@ import net.minecraft.entity.projectile.EntityFishHook;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
+import reflex.client.feature.module.impl.animations.AnimationsModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -76,7 +77,7 @@ public class RenderFish extends Render<EntityFishHook> {
 		if (entityfishhook.angler != null) {
 			float f9 = entityfishhook.angler.getSwingProgress(f1);
 			float f10 = MathHelper.sin(MathHelper.sqrt_float(f9) * 3.1415927F);
-			Vec3 vec3 = new Vec3(-0.36D, 0.03D, 0.35D);
+			Vec3 vec3 = AnimationsModule.rod() ? new Vec3(-0.5D, 0.03D, 0.8D) : new Vec3(-0.36D, 0.03D, 0.35D);
 			vec3 = vec3.rotatePitch(-(entityfishhook.angler.prevRotationPitch
 					+ (entityfishhook.angler.rotationPitch - entityfishhook.angler.prevRotationPitch) * f1) * 3.1415927F
 					/ 180.0F);
@@ -100,15 +101,15 @@ public class RenderFish extends Render<EntityFishHook> {
 				double d7 = (double) MathHelper.sin(f11);
 				double d9 = (double) MathHelper.cos(f11);
 				double d11 = 0.35D;
-				double d13 = 0.8D;
+				double d13 = AnimationsModule.rod() ? 0.85D : 0.8D;
 				d3 = entityfishhook.angler.prevPosX
 						+ (entityfishhook.angler.posX - entityfishhook.angler.prevPosX) * (double) f1 - d9 * 0.35D
-						- d7 * 0.8D;
+						- d7 * d13;
 				d4 = entityfishhook.angler.prevPosY + d6
 						+ (entityfishhook.angler.posY - entityfishhook.angler.prevPosY) * (double) f1 - 0.45D;
 				d5 = entityfishhook.angler.prevPosZ
 						+ (entityfishhook.angler.posZ - entityfishhook.angler.prevPosZ) * (double) f1 - d7 * 0.35D
-						+ d9 * 0.8D;
+						+ d9 * d13;
 				d6 = entityfishhook.angler.isSneaking() ? -0.1875D : 0.0D;
 			}
 
