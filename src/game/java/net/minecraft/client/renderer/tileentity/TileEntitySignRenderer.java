@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import net.raphimc.immediatelyfast.feature.sign_text_buffering.SignTextCache;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -94,6 +95,7 @@ public class TileEntitySignRenderer extends TileEntitySpecialRenderer<TileEntity
 		GlStateManager.enableRescaleNormal();
 		GlStateManager.pushMatrix();
 		GlStateManager.scale(f, -f, -f);
+		EMFManager.object(this.model, null, 0.0F, i >= 0, "sign");
 		this.model.renderSign();
 		GlStateManager.popMatrix();
 		FontRenderer fontrenderer = this.getFontRenderer();

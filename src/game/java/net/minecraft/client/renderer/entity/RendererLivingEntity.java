@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
+import traben.entity_model_features.EMFManager;
+import traben.entity_model_features.models.animation.EMFState;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import com.replaymod.eagler.ReplayHooks;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
@@ -176,6 +178,8 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 			}
 
 			GlStateManager.enableAlpha();
+			EMFManager.select(this.mainModel, entitylivingbase, f1, this.shadowSize, this.shadowOpaque);
+			EMFState.limbs(f8, f7, f4, f9);
 			this.mainModel.setLivingAnimations(entitylivingbase, f8, f7, f1);
 			this.mainModel.setRotationAngles(f8, f7, f10, f4, f9, 0.0625F, entitylivingbase);
 			if (this.renderOutlines) {
@@ -422,6 +426,7 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 
 	protected void renderLayers(T entitylivingbaseIn, float partialTicks, float parFloat2, float parFloat3,
 			float parFloat4, float parFloat5, float parFloat6, float parFloat7) {
+		EMFState.layer = true;
 		for (int i = 0, l = this.layerRenderers.size(); i < l; ++i) {
 			LayerRenderer layerrenderer = this.layerRenderers.get(i);
 			boolean flag = this.setBrightness(entitylivingbaseIn, parFloat3, layerrenderer.shouldCombineTextures());
@@ -432,6 +437,7 @@ public abstract class RendererLivingEntity<T extends EntityLivingBase> extends R
 			}
 		}
 
+		EMFState.layer = false;
 	}
 
 	protected float getDeathMaxRotation(T var1) {

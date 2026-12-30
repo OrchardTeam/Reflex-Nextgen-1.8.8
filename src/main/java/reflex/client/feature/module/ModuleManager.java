@@ -5,6 +5,7 @@
 
 package reflex.client.feature.module;
 
+import reflex.client.feature.module.impl.mobs.MobModelsModule;
 import reflex.client.feature.hud.impl.armor.ArmorModule;
 import reflex.client.feature.hud.impl.bossbar.BossBarModule;
 import reflex.client.feature.hud.impl.combo.ComboModule;
@@ -96,6 +97,7 @@ public class ModuleManager {
         register(new ItemPhysicsModule(), "Visual", "package");
         register(new ParticlesModule(), "Visual", "sparkles");
         register(new NametagsModule(), "Visual", "tag");
+        register(new MobModelsModule(), "Visual", "box");
         register(new TimeModule(), "Visual", "clock");
         register(new WeatherModule(), "Visual", "cloud-rain");
         register(new ChatExtrasModule(), "Visual", "messages-square");

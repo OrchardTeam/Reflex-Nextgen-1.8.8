@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.MathHelper;
@@ -80,6 +81,7 @@ public class ModelBiped extends ModelBase {
 	 */
 	public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
 		this.setRotationAngles(f, f1, f2, f3, f4, f5, entity);
+		EMFManager.follow(this);
 		GlStateManager.pushMatrix();
 		if (this.isChild) {
 			float f6 = 2.0F;

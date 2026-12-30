@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import traben.entity_model_features.EMFManager;
 import net.raphimc.immediatelyfast.feature.sign_text_buffering.SignTextCache;
 import fi.dy.masa.eagler.LitematicaHooks;
 import reflex.client.feature.module.impl.litematica.LitematicaModule;
@@ -467,6 +468,7 @@ public class Minecraft implements IThreadListener {
 		this.mcResourceManager.registerReloadListener(new EmissiveItems());
 		this.mcResourceManager.registerReloadListener(new BlockVertexIDs());
 		this.mcResourceManager.registerReloadListener(new EaglerMeshLoader());
+		this.mcResourceManager.registerReloadListener(new EMFManager());
 		AchievementList.openInventory.setStatStringFormatter(new IStatStringFormat() {
 			public String formatString(String parString1) {
 				try {

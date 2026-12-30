@@ -66,6 +66,7 @@ public class Shaders {
     private static PackProgram bound;
     private static int boundBits;
     private static boolean fresh;
+    private static boolean renews;
     private static Boolean textured;
 
     private static ITextureGL[] centers;
@@ -99,6 +100,7 @@ public class Shaders {
         for (int i = 0; i < stages.length; i++) {
             made.put("MC_RENDER_STAGE_" + stages[i], String.valueOf(i));
         }
+        Pbr.macros(made);
         return made;
     }
 
@@ -142,8 +144,15 @@ public class Shaders {
         return on() && run != null && run.shadows;
     }
 
+    public static void renew() {
+        renews = true;
+    }
+
     public static void use(ShaderPack next) {
         clear();
+        if (next == null) {
+            Pbr.stop();
+        }
         pack = next;
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.renderGlobal != null && mc.theWorld != null) {
@@ -234,6 +243,12 @@ public class Shaders {
     }
 
     public static ITextureGL texture(PackProgram program, String name, String type) {
+        if (world(program.source.name) && (name.equals("normals") || name.equals("specular"))) {
+            ITextureGL map = Pbr.find(name, GlStateManager.boundTexture[0]);
+            if (map != null) {
+                return map;
+            }
+        }
         ITextureGL image = run.image(program.source.name, name);
         if (image != null) {
             return image;
@@ -416,6 +431,11 @@ public class Shaders {
     public static boolean begin(float partialTicks, double x, double y, double z) {
         Minecraft mc = Minecraft.getMinecraft();
         int dimension = mc.theWorld.provider.getDimensionId();
+        if (renews) {
+            renews = false;
+            reload();
+        }
+        Pbr.frame();
         if (run == null || run.dimension != dimension) {
             ShaderPack now = pack;
             clear();

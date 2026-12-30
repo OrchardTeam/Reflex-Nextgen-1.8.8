@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import traben.entity_model_features.models.animation.EMFState;
 import reflex.shader.render.Shaders;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
@@ -204,7 +205,11 @@ public abstract class Render<T extends Entity> {
 		this.renderManager.renderEngine.bindTexture(shadowTextures);
 		World world = this.getWorldFromRenderManager();
 		GlStateManager.depthMask(false);
-		float f = this.shadowSize;
+		float f = EMFState.shadow(entityIn, EMFState.SHADOW_SIZE, this.shadowSize);
+		float offsetX = EMFState.shadow(entityIn, EMFState.SHADOW_X, 0.0F);
+		float offsetZ = EMFState.shadow(entityIn, EMFState.SHADOW_Z, 0.0F);
+		x += offsetX;
+		z += offsetZ;
 		if (entityIn instanceof EntityLiving) {
 			EntityLiving entityliving = (EntityLiving) entityIn;
 			f *= entityliving.getRenderSizeModifier();
@@ -213,9 +218,9 @@ public abstract class Render<T extends Entity> {
 			}
 		}
 
-		double d5 = entityIn.lastTickPosX + (entityIn.posX - entityIn.lastTickPosX) * (double) partialTicks;
+		double d5 = entityIn.lastTickPosX + (entityIn.posX - entityIn.lastTickPosX) * (double) partialTicks + offsetX;
 		double d0 = entityIn.lastTickPosY + (entityIn.posY - entityIn.lastTickPosY) * (double) partialTicks;
-		double d1 = entityIn.lastTickPosZ + (entityIn.posZ - entityIn.lastTickPosZ) * (double) partialTicks;
+		double d1 = entityIn.lastTickPosZ + (entityIn.posZ - entityIn.lastTickPosZ) * (double) partialTicks + offsetZ;
 		int i = MathHelper.floor_double(d5 - (double) f);
 		int j = MathHelper.floor_double(d5 + (double) f);
 		int k = MathHelper.floor_double(d0 - (double) f);
@@ -328,10 +333,12 @@ public abstract class Render<T extends Entity> {
 	 */
 	public void doRenderShadowAndFire(Entity entityIn, double x, double y, double z, float yaw, float partialTicks) {
 		if (this.renderManager.options != null) {
+			float size = EMFState.shadow(entityIn, EMFState.SHADOW_SIZE, this.shadowSize);
 			if (!Shaders.shadows() && !DeferredStateManager.isInDeferredPass() && this.renderManager.options.field_181151_V
-					&& this.shadowSize > 0.0F && !entityIn.isInvisible() && this.renderManager.isRenderShadow()) {
+					&& size > 0.0F && !entityIn.isInvisible() && this.renderManager.isRenderShadow()) {
 				double d0 = this.renderManager.getDistanceToCamera(entityIn.posX, entityIn.posY, entityIn.posZ);
-				float f = (float) ((1.0D - d0 / 256.0D) * (double) this.shadowOpaque);
+				float f = (float) ((1.0D - d0 / 256.0D) 
+						* (double) EMFState.shadow(entityIn, EMFState.SHADOW_OPACITY, this.shadowOpaque));
 				if (f > 0.0F) {
 					this.renderShadow(entityIn, x, y, z, f, partialTicks);
 				}

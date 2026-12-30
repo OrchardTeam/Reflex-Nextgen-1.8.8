@@ -123,6 +123,8 @@ public abstract class Entity implements ICommandSender {
 	public float entityCollisionReduction;
 	protected EaglercraftRandom rand;
 	public int ticksExisted;
+	public float[] emfVars;
+	public int emfFrame = -1;
 	public int fireResistance;
 	private int fire;
 	protected boolean inWater;

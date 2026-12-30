@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import reflex.client.feature.module.impl.mobs.MobModelsModule;
+import traben.entity_model_features.models.animation.EMFState;
 import reflex.shader.render.Shaders;
 import reflex.shader.render.Phase;
 import reflex.client.feature.module.impl.immediatelyfast.ImmediatelyFastModule;
@@ -992,6 +994,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				long k = Math.max((long) (1000000000 / i / 4) - j, 0L);
 				ImmediatelyFastModule.frame();
 				ParticleCoreModule.frame();
+				MobModelsModule.frame();
+				EMFState.frame();
 				ModernFixModule.frame();
 				SignTextCache.prepare();
 				ScaledWorld.begin();
