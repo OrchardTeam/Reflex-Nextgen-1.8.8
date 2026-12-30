@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -81,6 +82,7 @@ public class LayerSlimeGel implements LayerRenderer<EntitySlime> {
 			GlStateManager.enableBlend();
 			GlStateManager.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 			this.slimeModel.setModelAttributes(this.slimeRenderer.getMainModel());
+			EMFManager.layer(this.slimeModel, entityslime, "slime_outer");
 			this.slimeModel.render(entityslime, f, f1, f2, f3, f4, f5);
 			GlStateManager.disableBlend();
 		}

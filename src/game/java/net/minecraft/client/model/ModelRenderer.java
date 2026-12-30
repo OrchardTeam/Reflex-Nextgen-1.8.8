@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import traben.entity_model_features.models.parts.EMFModelPartVanilla;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.util.List;
@@ -55,6 +56,8 @@ public class ModelRenderer {
 	public float offsetX;
 	public float offsetY;
 	public float offsetZ;
+	public EMFModelPartVanilla emf;
+	public boolean emfHidden;
 
 	public ModelRenderer(ModelBase model, String boxNameIn) {
 		this.textureWidth = 64.0F;
@@ -144,7 +147,27 @@ public class ModelRenderer {
 		this.rotationPointZ = rotationPointZIn;
 	}
 
+	public void callBoxes(float scale) {
+		if (!this.compiled) {
+			this.compileDisplayList(scale);
+		}
+		GlStateManager.callList(this.displayList);
+	}
+
+	private boolean custom(float scale) {
+		if (this.emf == null || this.emfHidden) {
+			return this.emfHidden;
+		}
+		if (!this.isHidden && this.showModel) {
+			this.emf.render(scale);
+		}
+		return true;
+	}
+
 	public void render(float parFloat1) {
+		if (this.custom(parFloat1)) {
+			return;
+		}
 		if (!this.isHidden) {
 			if (this.showModel) {
 				if (!this.compiled) {
@@ -195,6 +218,9 @@ public class ModelRenderer {
 	}
 
 	public void renderWithRotation(float parFloat1) {
+		if (this.custom(parFloat1)) {
+			return;
+		}
 		if (!this.isHidden) {
 			if (this.showModel) {
 				if (!this.compiled) {
@@ -218,6 +244,10 @@ public class ModelRenderer {
 	 * Allows the changing of Angles after a box has been rendered
 	 */
 	public void postRender(float scale) {
+		if (this.emf != null && !this.isHidden && this.showModel) {
+			this.emf.postRender(scale);
+			return;
+		}
 		if (!this.isHidden) {
 			if (this.showModel) {
 				if (!this.compiled) {

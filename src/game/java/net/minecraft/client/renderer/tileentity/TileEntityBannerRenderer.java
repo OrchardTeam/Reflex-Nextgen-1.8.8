@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -88,6 +89,7 @@ public class TileEntityBannerRenderer extends TileEntitySpecialRenderer<TileEnti
 			this.bindTexture(resourcelocation);
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(f, -f, -f);
+			EMFManager.object(this.bannerModel, null, 0.0F, false, "banner");
 			this.bannerModel.renderBanner();
 			GlStateManager.popMatrix();
 		}

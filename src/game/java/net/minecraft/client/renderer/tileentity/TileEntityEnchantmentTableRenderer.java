@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.model.ModelBook;
 import net.minecraft.entity.Entity;
@@ -81,6 +82,7 @@ public class TileEntityEnchantmentTableRenderer extends TileEntitySpecialRendere
 		float f6 = tileentityenchantmenttable.bookSpreadPrev
 				+ (tileentityenchantmenttable.bookSpread - tileentityenchantmenttable.bookSpreadPrev) * f;
 		GlStateManager.enableCull();
+		EMFManager.object(this.field_147541_c, null, 0.0F, false, "enchanting_book", "book");
 		this.field_147541_c.render((Entity) null, f1, f4, f5, f6, 0.0F, 0.0625F);
 		GlStateManager.popMatrix();
 	}

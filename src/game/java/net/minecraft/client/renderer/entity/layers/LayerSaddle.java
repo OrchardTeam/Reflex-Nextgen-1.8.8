@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import net.minecraft.client.model.ModelPig;
 import net.minecraft.client.renderer.entity.RenderPig;
 import net.minecraft.entity.passive.EntityPig;
@@ -39,6 +40,7 @@ public class LayerSaddle implements LayerRenderer<EntityPig> {
 		if (entitypig.getSaddled()) {
 			this.pigRenderer.bindTexture(TEXTURE);
 			this.pigModel.setModelAttributes(this.pigRenderer.getMainModel());
+			EMFManager.layer(this.pigModel, entitypig, "pig_saddle");
 			this.pigModel.render(entitypig, f, f1, f2, f3, f4, f5);
 		}
 	}

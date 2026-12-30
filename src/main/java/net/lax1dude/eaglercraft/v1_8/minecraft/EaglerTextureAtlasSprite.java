@@ -111,6 +111,10 @@ public class EaglerTextureAtlasSprite {
 		}
 	}
 
+	public int frame() {
+		return this.animationMetadata == null ? 0 : Math.max(0, this.animationMetadata.getFrameIndex(this.frameCounter));
+	}
+
 	public int getOriginX() {
 		return this.originX;
 	}

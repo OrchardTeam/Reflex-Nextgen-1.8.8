@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import reflex.shader.render.Shaders;
+import reflex.shader.render.Phase;
 import reflex.client.feature.module.impl.immediatelyfast.ImmediatelyFastModule;
 import reflex.client.feature.module.impl.modernfix.ModernFixModule;
 import reflex.client.feature.module.impl.particlecore.ParticleCoreModule;
@@ -682,6 +684,25 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	/**+
 	 * Render player hand
 	 */
+	private boolean overlayOnly;
+
+	private void renderPackHand(float partialTicks, int pass) {
+		Shaders.beforeHand();
+		if (!this.renderHand) {
+			return;
+		}
+		GlStateManager.matrixMode(GL_PROJECTION);
+		GlStateManager.pushMatrix();
+		GlStateManager.matrixMode(GL_MODELVIEW);
+		GlStateManager.pushMatrix();
+		GlStateManager.disableFog();
+		this.renderHand(partialTicks, pass);
+		GlStateManager.matrixMode(GL_PROJECTION);
+		GlStateManager.popMatrix();
+		GlStateManager.matrixMode(GL_MODELVIEW);
+		GlStateManager.popMatrix();
+	}
+
 	private void renderHand(float partialTicks, int xOffset) {
 		if (!this.debugView && !EntityRendererHandler.isOmnidirectional()) {
 			if (DynamicLightsStateManager.isInDynamicLightsPass()) {
@@ -711,14 +732,14 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			boolean flag = this.mc.getRenderViewEntity() instanceof EntityLivingBase
 					&& ((EntityLivingBase) this.mc.getRenderViewEntity()).isPlayerSleeping();
 			if (this.mc.gameSettings.thirdPersonView == 0 && !flag && !this.mc.gameSettings.hideGUI
-					&& !this.mc.playerController.isSpectator() && !ReplayHooks.hand()) {
+					&& !this.mc.playerController.isSpectator() && !ReplayHooks.hand() && !this.overlayOnly) {
 				this.enableLightmap();
 				this.itemRenderer.renderItemInFirstPerson(partialTicks);
 				this.disableLightmap();
 			}
 
 			GlStateManager.popMatrix();
-			if (this.mc.gameSettings.thirdPersonView == 0 && !flag) {
+			if (this.mc.gameSettings.thirdPersonView == 0 && !flag && !Shaders.drawing()) {
 				this.itemRenderer.renderOverlays(partialTicks);
 				this.hurtCameraEffect(partialTicks);
 			}
@@ -1176,7 +1197,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		this.getMouseOver(partialTicks);
 		FreelookModule.startCamera(this.mc.getRenderViewEntity());
 
-		boolean fxaa = !this.mc.gameSettings.shaders
+		boolean fxaa = !this.mc.gameSettings.shaders && !Shaders.on()
 				&& !EntityRendererHandler.isExporting() && ((this.mc.gameSettings.fxaa == 0 && this.mc.gameSettings.fancyGraphics)
 						|| this.mc.gameSettings.fxaa == 1);
 		if (fxaa) {
@@ -1223,14 +1244,21 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				}
 				mc.effectRenderer.acceleratedParticleRenderer = EffectRenderer.vanillaAcceleratedParticleRenderer;
 			} else {
-				mc.effectRenderer.acceleratedParticleRenderer = EaglercraftGPU.checkInstancingCapable() && !ODSShader.isActive()
+				mc.effectRenderer.acceleratedParticleRenderer = EaglercraftGPU.checkInstancingCapable() && !ODSShader.isActive() && !Shaders.on()
 						? EffectRenderer.vanillaAcceleratedParticleRenderer
 						: null;
 				if (dlights) {
 					GlStateManager.enableExtensionPipeline();
 				}
 				try {
-					this.renderWorldPass(2, partialTicks, finishTimeNano);
+					try {
+						this.renderWorldPass(2, partialTicks, finishTimeNano);
+					} catch (RuntimeException e) {
+						if (!Shaders.drawing()) {
+							throw e;
+						}
+						Shaders.crash(e);
+					}
 				} finally {
 					if (dlights) {
 						GlStateManager.disableExtensionPipeline();
@@ -1269,6 +1297,21 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		TileEntityRendererDispatcher.staticPlayerZ = d2;
 		frustum.setPosition(d0, d1, d2);
 		PcConfig.setFrustum(frustum);
+		if (Shaders.on()) {
+			GlStateManager.matrixMode(GL_PROJECTION);
+			GlStateManager.pushMatrix();
+			GlStateManager.loadIdentity();
+			GlStateManager.gluPerspective(EntityRendererHandler.fov(this.getFOVModifier(partialTicks, true)),
+					EntityRendererHandler.aspect((float) this.mc.displayWidth / (float) this.mc.displayHeight), 0.05F,
+					this.farPlaneDistance * MathHelper.SQRT_2);
+			GlStateManager.matrixMode(GL_MODELVIEW);
+			this.setupFog(0, partialTicks);
+			Shaders.begin(partialTicks, d0, d1, d2);
+			GlStateManager.matrixMode(GL_PROJECTION);
+			GlStateManager.popMatrix();
+			GlStateManager.matrixMode(GL_MODELVIEW);
+			Shaders.phase(Phase.SKY);
+		}
 		if (this.mc.gameSettings.renderDistanceChunks >= 4) {
 			this.setupFog(-1, partialTicks);
 			GlStateManager.matrixMode(GL_PROJECTION);
@@ -1309,12 +1352,15 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		GlStateManager.pushMatrix();
 		GlStateManager.disableAlpha();
 		GlStateManager.disableBlend();
+		Shaders.phase(Phase.SOLID);
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.SOLID, (double) partialTicks, pass, entity);
 		LitematicaHooks.solid(partialTicks);
 		GlStateManager.enableAlpha();
+		Shaders.phase(Phase.CUTOUT_MIPPED);
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.CUTOUT_MIPPED, (double) partialTicks, pass, entity);
 		LitematicaHooks.cutoutMipped(partialTicks);
 		this.mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).setBlurMipmap(false, false);
+		Shaders.phase(Phase.CUTOUT);
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.CUTOUT, (double) partialTicks, pass, entity);
 		LitematicaHooks.cutout(partialTicks);
 		this.mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).restoreLastBlurMipmap();
@@ -1325,8 +1371,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
 			RenderHelper.enableStandardItemLighting();
+			Shaders.phase(Phase.ENTITIES);
 			LitematicaHooks.entities(partialTicks);
 			renderglobal.renderEntities(entity, frustum, partialTicks);
+			Shaders.phase(Phase.OUTLINE);
 			RenderHelper.disableStandardItemLighting();
 			this.disableLightmap();
 			GlStateManager.matrixMode(GL_MODELVIEW);
@@ -1361,6 +1409,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			}
 		}
 
+		Shaders.phase(Phase.DAMAGE);
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, 1, 1, 0);
 		this.mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).setBlurMipmap(false, false);
@@ -1368,6 +1417,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				entity, partialTicks);
 		this.mc.getTextureManager().getTexture(TextureMap.locationBlocksTexture).restoreLastBlurMipmap();
 		GlStateManager.disableBlend();
+		Shaders.phase(Phase.PARTICLES);
 		if (!this.debugView) {
 			this.enableLightmap();
 			effectrenderer.renderLitParticles(entity, partialTicks);
@@ -1386,16 +1436,27 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 		GlStateManager.depthMask(false);
 		GlStateManager.enableCull();
+		Shaders.phase(Phase.WEATHER);
 		this.renderRainSnow(partialTicks);
 		GlStateManager.depthMask(true);
+		Shaders.phase(Phase.BORDER);
 		renderglobal.renderWorldBorder(entity, partialTicks);
 		GlStateManager.disableBlend();
 		GlStateManager.enableCull();
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 		GlStateManager.alphaFunc(GL_GREATER, 0.1F);
+		boolean packed = Shaders.drawing();
+		if (packed) {
+			this.renderPackHand(partialTicks, pass);
+			Shaders.beforeWater();
+		}
 		this.setupFog(0, partialTicks);
 		GlStateManager.enableBlend();
-		GlStateManager.depthMask(false);
+		if (packed) {
+			GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, GL_ONE_MINUS_SRC_ALPHA);
+			Shaders.phase(Phase.WATER);
+		}
+		GlStateManager.depthMask(packed);
 		this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
 		GlStateManager.shadeModel(GL_SMOOTH);
 		renderglobal.renderBlockLayer(EnumWorldBlockLayer.TRANSLUCENT, (double) partialTicks, pass, entity);
@@ -1408,6 +1469,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (entity.posY + (double) entity.getEyeHeight() >= 128.0D) {
 			this.renderCloudsCheck(renderglobal, partialTicks, pass);
 		}
+		Shaders.end();
   		//motion blur hooks
 		if (!EntityRendererHandler.isExporting()) {
 			MotionBlurModule.blur();
@@ -1417,7 +1479,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 		if (this.renderHand) {
 			GlStateManager.clear(GL_DEPTH_BUFFER_BIT);
+			this.overlayOnly = packed;
 			this.renderHand(partialTicks, pass);
+			this.overlayOnly = false;
 			this.renderWorldDirections(partialTicks);
 		}
 
@@ -1438,7 +1502,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	}
 
 	private void renderCloudsCheck(RenderGlobal renderGlobalIn, float partialTicks, int pass) {
-		if (this.mc.gameSettings.func_181147_e() != 0) {
+		if (this.mc.gameSettings.func_181147_e() != 0 && !"off".equals(Shaders.clouds())) {
+			Phase phase = Shaders.phase();
+			Shaders.phase(Phase.CLOUDS);
 			GlStateManager.matrixMode(GL_PROJECTION);
 			GlStateManager.loadIdentity();
 			GlStateManager.gluPerspective(EntityRendererHandler.fov(this.getFOVModifier(partialTicks, true)),
@@ -1448,6 +1514,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.setupFog(0, partialTicks);
 			// renderGlobalIn.renderClouds(partialTicks, pass);
 			renderGlobalIn.cloudRenderer.renderClouds(partialTicks, pass);
+			Shaders.phase(phase);
 			GlStateManager.disableFog();
 			GlStateManager.popMatrix();
 			GlStateManager.matrixMode(GL_PROJECTION);

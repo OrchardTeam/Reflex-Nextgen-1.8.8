@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -112,6 +113,7 @@ public class LayerCreeperCharge implements LayerRenderer<EntityCreeper> {
 			GlStateManager.disableLighting();
 			GlStateManager.blendFunc(GL_ONE, GL_ONE);
 			this.creeperModel.setModelAttributes(this.creeperRenderer.getMainModel());
+			EMFManager.layer(this.creeperModel, entitycreeper, "creeper_charge");
 			this.creeperModel.render(entitycreeper, f, f1, f3, f4, f5, f6);
 			GlStateManager.matrixMode(GL_TEXTURE);
 			GlStateManager.loadIdentity();

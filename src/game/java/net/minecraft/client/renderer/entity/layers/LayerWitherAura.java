@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -110,6 +111,7 @@ public class LayerWitherAura implements LayerRenderer<EntityWither> {
 			GlStateManager.color(f10, f10, f10, 1.0F);
 			GlStateManager.disableLighting();
 			GlStateManager.blendFunc(GL_ONE, GL_ONE);
+			EMFManager.layer(this.witherModel, entitywither, "wither_armor");
 			this.witherModel.setLivingAnimations(entitywither, f, f1, f2);
 			this.witherModel.setModelAttributes(this.witherRenderer.getMainModel());
 			this.witherModel.render(entitywither, f, f1, f3, f4, f5, f6);

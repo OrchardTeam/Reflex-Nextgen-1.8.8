@@ -5,6 +5,7 @@
 
 package reflex.perf.batch;
 
+import reflex.shader.render.Shaders;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,7 +42,7 @@ public class ChunkBatch {
 
     private static boolean wanted() {
         GameSettings settings = Minecraft.getMinecraft().gameSettings;
-        return BatchedChunksModule.on() && !GpuTerrain.on && EaglercraftGPU.checkOpenGLESVersion() >= 300 && !settings.shaders
+        return BatchedChunksModule.on() && !Shaders.on() && !GpuTerrain.on && EaglercraftGPU.checkOpenGLESVersion() >= 300 && !settings.shaders
                 && !settings.enableDynamicLights && !ChunkSlideModule.on();
     }
 

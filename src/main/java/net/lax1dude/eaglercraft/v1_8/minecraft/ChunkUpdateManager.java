@@ -1,5 +1,7 @@
 package net.lax1dude.eaglercraft.v1_8.minecraft;
 
+import reflex.shader.render.Shaders;
+import reflex.shader.render.PackMesh;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -246,6 +248,11 @@ public class ChunkUpdateManager {
 		}
 		if (GpuTerrain.on) {
 			GpuTerrain.upload(compiledChunkIn, player, chunkRenderer);
+			chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);
+			return;
+		}
+		if (Shaders.on() && Shaders.ids != null) {
+			PackMesh.upload(((ListedRenderChunk) compiledChunkIn).getDisplayList(player, parCompiledChunk), chunkRenderer);
 			chunkRenderer.setTranslation(0.0D, 0.0D, 0.0D);
 			return;
 		}

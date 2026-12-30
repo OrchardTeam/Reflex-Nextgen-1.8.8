@@ -7,6 +7,7 @@ package reflex.client.feature.module.impl.threads;
 
 import reflex.client.feature.module.Module;
 import reflex.client.feature.module.Setting;
+import reflex.shader.render.Shaders;
 
 public class ThreadedChunksModule extends Module {
     private static ThreadedChunksModule instance;
@@ -19,6 +20,6 @@ public class ThreadedChunksModule extends Module {
     }
 
     public static int workers() {
-        return instance != null && instance.enabled ? instance.workers.index + 1 : 0;
+        return instance != null && instance.enabled && !Shaders.on() ? instance.workers.index + 1 : 0;
     }
 }

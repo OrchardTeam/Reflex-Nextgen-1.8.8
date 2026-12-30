@@ -568,6 +568,27 @@ public class WorldRenderer {
 		}
 	}
 
+	public int[] copy() {
+		int size = this.vertexCount * (this.vertexFormat.attribStride >> 2);
+		if (faces.length < size) {
+			faces = new int[size * 2];
+			sorted = new int[size * 2];
+		}
+		this.intBuffer.clear();
+		this.intBuffer.get(faces, 0, size);
+		this.intBuffer.clear();
+		return faces;
+	}
+
+	public void mark(int from, int packed) {
+		int stride = this.vertexFormat.attribStride >> 2;
+		int bits = (packed & 255) << 8 | (packed >> 8 & 15) << 24;
+		for (int i = from; i < this.vertexCount; ++i) {
+			int at = i * stride + 6;
+			this.intBuffer.put(at, this.intBuffer.get(at) & 0x00FF00FF | bits);
+		}
+	}
+
 	public int[] sortFaces() {
 		int stride = this.vertexFormat.attribStride >> 2;
 		int size = this.vertexCount * stride;

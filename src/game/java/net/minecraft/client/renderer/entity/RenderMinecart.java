@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
@@ -119,6 +120,7 @@ public class RenderMinecart<T extends EntityMinecart> extends Render<T> {
 		}
 
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
+		EMFManager.object(this.modelMinecart, entityminecart, 0.0F, false, "minecart");
 		this.modelMinecart.render(entityminecart, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
 		GlStateManager.popMatrix();
 		super.doRender(entityminecart, d0, d1, d2, f, f1);

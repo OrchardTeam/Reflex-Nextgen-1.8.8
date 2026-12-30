@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import reflex.shader.render.Shaders;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -327,7 +328,7 @@ public abstract class Render<T extends Entity> {
 	 */
 	public void doRenderShadowAndFire(Entity entityIn, double x, double y, double z, float yaw, float partialTicks) {
 		if (this.renderManager.options != null) {
-			if (!DeferredStateManager.isInDeferredPass() && this.renderManager.options.field_181151_V
+			if (!Shaders.shadows() && !DeferredStateManager.isInDeferredPass() && this.renderManager.options.field_181151_V
 					&& this.shadowSize > 0.0F && !entityIn.isInvisible() && this.renderManager.isRenderShadow()) {
 				double d0 = this.renderManager.getDistanceToCamera(entityIn.posX, entityIn.posY, entityIn.posZ);
 				float f = (float) ((1.0D - d0 / 256.0D) * (double) this.shadowOpaque);
@@ -356,7 +357,7 @@ public abstract class Render<T extends Entity> {
 	 */
 	public void renderLivingLabel(T entityIn, String str, double x, double y, double z, int maxDistance) {
 		double d0 = entityIn.getDistanceSqToEntity(this.renderManager.livingPlayer);
-		if (d0 <= (double) (maxDistance * maxDistance) && !NametagsModule.hides(entityIn)) {
+		if (d0 <= (double) (maxDistance * maxDistance) && !NametagsModule.hides(entityIn) && !Shaders.shadowing()) {
 			if (DeferredStateManager.isInDeferredPass()) {
 				NameTagRenderer.renderNameTag(entityIn, str, x, y, z, maxDistance);
 				return;

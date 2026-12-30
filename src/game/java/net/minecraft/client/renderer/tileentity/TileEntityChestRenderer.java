@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.util.Calendar;
@@ -167,6 +168,8 @@ public class TileEntityChestRenderer extends TileEntitySpecialRenderer<TileEntit
 
 			f1 = 1.0F - f1;
 			f1 = 1.0F - f1 * f1 * f1;
+			String name = (tileentitychest.getChestType() == 1 ? "trapped_chest" : "chest") + (modelchest == this.largeChest ? "_large" : "");
+			EMFManager.object(modelchest, null, 0.0F, i >= 0, name);
 			modelchest.chestLid.rotateAngleX = -(f1 * 3.1415927F / 2.0F);
 			modelchest.renderAll();
 			GlStateManager.disableRescaleNormal();

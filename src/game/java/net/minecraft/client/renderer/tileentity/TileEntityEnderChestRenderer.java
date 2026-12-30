@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -78,6 +79,7 @@ public class TileEntityEnderChestRenderer extends TileEntitySpecialRenderer<Tile
 				+ (tileentityenderchest.lidAngle - tileentityenderchest.prevLidAngle) * f;
 		f1 = 1.0F - f1;
 		f1 = 1.0F - f1 * f1 * f1;
+		EMFManager.object(this.field_147521_c, null, 0.0F, i >= 0, "ender_chest");
 		this.field_147521_c.chestLid.rotateAngleX = -(f1 * 3.1415927F / 2.0F);
 		this.field_147521_c.renderAll();
 		GlStateManager.disableRescaleNormal();

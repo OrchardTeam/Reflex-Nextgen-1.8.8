@@ -23,8 +23,8 @@ import net.minecraft.entity.Entity;
  * 
  */
 public class ModelSquid extends ModelBase {
-	ModelRenderer squidBody;
-	ModelRenderer[] squidTentacles = new ModelRenderer[8];
+	public ModelRenderer squidBody;
+	public ModelRenderer[] squidTentacles = new ModelRenderer[8];
 
 	public ModelSquid() {
 		byte b0 = -16;

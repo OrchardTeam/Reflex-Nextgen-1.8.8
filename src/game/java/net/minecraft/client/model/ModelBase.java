@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import traben.entity_model_features.EMFManager;
 import java.util.List;
 import java.util.Map;
 import net.lax1dude.eaglercraft.v1_8.EaglercraftRandom;
@@ -42,6 +43,7 @@ public abstract class ModelBase {
 	private Map<String, TextureOffset> modelTextureMap = Maps.newHashMap();
 	public int textureWidth = 64;
 	public int textureHeight = 32;
+	public EMFManager.Models emf;
 
 	/**+
 	 * Sets the models various rotation angles then renders the

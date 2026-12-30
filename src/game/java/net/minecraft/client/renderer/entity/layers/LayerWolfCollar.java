@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.renderer.entity.RenderWolf;
 import net.minecraft.entity.passive.EntitySheep;
@@ -42,6 +43,7 @@ public class LayerWolfCollar implements LayerRenderer<EntityWolf> {
 			EnumDyeColor enumdyecolor = EnumDyeColor.byMetadata(entitywolf.getCollarColor().getMetadata());
 			float[] afloat = EntitySheep.func_175513_a(enumdyecolor);
 			GlStateManager.color(afloat[0], afloat[1], afloat[2]);
+			EMFManager.again(this.wolfRenderer.getMainModel());
 			this.wolfRenderer.getMainModel().render(entitywolf, f, f1, f2, f3, f4, f5);
 		}
 	}

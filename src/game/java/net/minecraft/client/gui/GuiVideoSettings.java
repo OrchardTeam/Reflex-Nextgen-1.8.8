@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import reflex.shader.gui.ShaderPackScreen;
 import java.io.IOException;
 
 import net.lax1dude.eaglercraft.v1_8.Display;
@@ -70,7 +71,8 @@ public class GuiVideoSettings extends GuiScreen {
 		this.screenTitle = I18n.format("options.videoTitle", new Object[0]);
 		this.buttonList.clear();
 		this.buttonList.add(
-				new GuiButton(200, this.width / 2 - 100, this.height - 27, I18n.format("gui.done", new Object[0])));
+				new GuiButton(200, this.width / 2 + 5, this.height - 27, 150, 20, I18n.format("gui.done", new Object[0])));
+		this.buttonList.add(new GuiButton(201, this.width / 2 - 155, this.height - 27, 150, 20, "Shader Packs..."));
 		this.optionsRowList = new GuiOptionsRowList(this.mc, this.width, this.height, 32, this.height - 32, 25,
 				videoOptions);
 		if (!DynamicLightsStateManager.isSupported()) {
@@ -117,7 +119,10 @@ public class GuiVideoSettings extends GuiScreen {
 	 */
 	protected void actionPerformed(GuiButton parGuiButton) {
 		if (parGuiButton.enabled) {
-			if (parGuiButton.id == 200) {
+			if (parGuiButton.id == 201) {
+				this.mc.gameSettings.saveOptions();
+				this.mc.displayGuiScreen(new ShaderPackScreen(this));
+			} else if (parGuiButton.id == 200) {
 				this.mc.gameSettings.saveOptions();
 				GuiScreen contScreen = parentGuiScreen;
 				int vidIssues = mc.gameSettings.checkBadVideoSettings();

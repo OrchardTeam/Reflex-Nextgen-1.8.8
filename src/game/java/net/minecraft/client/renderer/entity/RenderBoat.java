@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBoat;
@@ -68,6 +69,7 @@ public class RenderBoat extends Render<EntityBoat> {
 		GlStateManager.scale(1.0F / f4, 1.0F / f4, 1.0F / f4);
 		this.bindEntityTexture(entityboat);
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
+		EMFManager.object(this.modelBoat, entityboat, 0.0F, false, "boat");
 		this.modelBoat.render(entityboat, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
 		GlStateManager.popMatrix();
 		super.doRender(entityboat, d0, d1, d2, f, f1);

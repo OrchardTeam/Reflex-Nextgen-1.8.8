@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.model.ModelLeashKnot;
 import net.minecraft.entity.EntityLeashKnot;
@@ -51,6 +52,7 @@ public class RenderLeashKnot extends Render<EntityLeashKnot> {
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
 		GlStateManager.enableAlpha();
 		this.bindEntityTexture(entityleashknot);
+		EMFManager.object(this.leashKnotModel, entityleashknot, 0.0F, false, "lead_knot");
 		this.leashKnotModel.render(entityleashknot, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, f2);
 		GlStateManager.popMatrix();
 		super.doRender(entityleashknot, d0, d1, d2, f, f1);

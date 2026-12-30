@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
+import reflex.shader.render.Pbr;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.io.IOException;
@@ -511,6 +512,7 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 		}
 
 		_wglBindFramebuffer(_GL_FRAMEBUFFER, null);
+		Pbr.stitched(this);
 	}
 
 	private ResourceLocation completeResourceLocation(ResourceLocation location, int parInt1) {
@@ -631,6 +633,18 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 
 	public EaglerTextureAtlasSprite getMissingSprite() {
 		return isEaglerPBRMode ? missingImagePBR : missingImage;
+	}
+
+	public Collection<EaglerTextureAtlasSprite> sprites() {
+		return this.mapUploadedSprites.values();
+	}
+
+	public ResourceLocation place(EaglerTextureAtlasSprite sprite) {
+		return this.completeResourceLocation(new ResourceLocation(sprite.getIconName()), 0);
+	}
+
+	public int levels() {
+		return this.mipmapLevels;
 	}
 
 	public int getWidth() {

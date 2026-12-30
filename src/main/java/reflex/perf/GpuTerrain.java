@@ -5,6 +5,7 @@
 
 package reflex.perf;
 
+import reflex.shader.render.Shaders;
 import static net.lax1dude.eaglercraft.v1_8.internal.PlatformOpenGL._wglBufferSubData;
 import static net.lax1dude.eaglercraft.v1_8.internal.PlatformOpenGL._wglDrawArrays;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.GL_RENDERER;
@@ -66,7 +67,7 @@ public class GpuTerrain {
 
     public static void start(int distance, boolean dynamicLights) {
         String name = EaglercraftGPU.glGetString(GL_RENDERER);
-        on = name != null && name.startsWith("WebGPU") && !dynamicLights;
+        on = name != null && name.startsWith("WebGPU") && !dynamicLights && !Shaders.on();
         view = null;
         tiles.clear();
         water.clear();

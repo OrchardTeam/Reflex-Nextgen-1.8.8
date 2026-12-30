@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
+import reflex.shader.render.Shaders;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
@@ -253,8 +254,10 @@ public class RenderChunk {
 						this.preRenderBlocks(worldrenderer, blockpos);
 					}
 
+					int first = worldrenderer.getVertexCount();
 					aboolean[i] |= blockrendererdispatcher.renderBlock(iblockstate, blockpos$mutableblockpos,
 							regionrendercache, worldrenderer);
+					Shaders.mark(worldrenderer, first, Block.getIdFromBlock(block), block.getMetaFromState(iblockstate));
 
 					if (block.eaglerShadersShouldRenderGlassHighlights()) {
 						enumworldblocklayer1 = EnumWorldBlockLayer.GLASS_HIGHLIGHTS;

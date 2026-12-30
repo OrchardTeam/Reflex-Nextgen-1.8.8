@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.minecraft;
 
+import reflex.shader.render.Shaders;
 import com.replaymod.render.hooks.ODSShader;
 import net.lax1dude.eaglercraft.v1_8.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -51,7 +52,7 @@ public class EaglerFontRenderer extends FontRenderer {
 			this.posX = x + (dropShadow ? 1 : 0);
 			this.posY = y;
 		} else {
-			if(this.unicodeFlag || ODSShader.isActive() || !decodeASCIICodepointsAndValidate(text)) {
+			if(this.unicodeFlag || ODSShader.isActive() || Shaders.drawing() || !decodeASCIICodepointsAndValidate(text)) {
 				return super.drawString(text, x, y, color, dropShadow);
 			}
 			this.resetStyles();
@@ -72,7 +73,7 @@ public class EaglerFontRenderer extends FontRenderer {
 
 	protected void renderStringAtPos(String parString1, boolean parFlag) {
 		if(parString1 == null) return;
-		if(this.unicodeFlag || ODSShader.isActive() || !decodeASCIICodepointsAndValidate(parString1)) {
+		if(this.unicodeFlag || ODSShader.isActive() || Shaders.drawing() || !decodeASCIICodepointsAndValidate(parString1)) {
 			super.renderStringAtPos(parString1, parFlag);
 		}else {
 			renderStringAtPos0(parString1, false);

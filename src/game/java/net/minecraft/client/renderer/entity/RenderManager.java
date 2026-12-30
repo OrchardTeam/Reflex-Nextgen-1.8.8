@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import reflex.shader.render.Shaders;
 import com.replaymod.render.hooks.EntityRendererHandler;
 import com.replaymod.eagler.ReplayHooks;
 import java.util.Map;
@@ -423,7 +424,9 @@ public class RenderManager {
 					RenderItem.renderPosX = (float) x;
 					RenderItem.renderPosY = (float) y + entity.height * 0.5f;
 					RenderItem.renderPosZ = (float) z;
+					Shaders.entity(entity);
 					render.doRender(entity, x, y, z, entityYaw, partialTicks);
+					Shaders.entity(null);
 				} catch (Throwable throwable2) {
 					throw new ReportedException(CrashReport.makeCrashReport(throwable2, "Rendering entity in world"));
 				}

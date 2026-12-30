@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.model.ModelSheep1;
 import net.minecraft.client.renderer.entity.RenderSheep;
@@ -57,6 +58,7 @@ public class LayerSheepWool implements LayerRenderer<EntitySheep> {
 			}
 
 			this.sheepModel.setModelAttributes(this.sheepRenderer.getMainModel());
+			EMFManager.layer(this.sheepModel, entitysheep, "sheep_wool");
 			this.sheepModel.setLivingAnimations(entitysheep, f, f1, f2);
 			this.sheepModel.render(entitysheep, f, f1, f3, f4, f5, f6);
 		}

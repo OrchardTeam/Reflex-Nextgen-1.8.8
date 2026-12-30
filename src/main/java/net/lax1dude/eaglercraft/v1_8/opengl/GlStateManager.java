@@ -101,9 +101,9 @@ public class GlStateManager {
 	static float stateFogColorA = 1.0f;
 	static int stateFogSerial = 0;
 	
-	static int activeTexture = 0;
+	public static int activeTexture = 0;
 	static final boolean[] stateTexture = new boolean[16];
-	static final int[] boundTexture = new int[] {
+	public static final int[] boundTexture = new int[] {
 			-1, -1, -1, -1, -1, -1, -1, -1,
 			-1, -1, -1, -1, -1, -1, -1, -1
 	};

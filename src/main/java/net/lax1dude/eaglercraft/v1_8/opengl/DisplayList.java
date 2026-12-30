@@ -27,5 +27,6 @@ class DisplayList {
 	int mode = -1;
 	int count = 0;
 	byte bindQuad = 0;
+	boolean extra = false;
 	
 }

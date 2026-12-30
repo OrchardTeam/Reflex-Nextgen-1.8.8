@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -88,6 +89,7 @@ public class LayerEndermanEyes implements LayerRenderer<EntityEnderman> {
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			GlStateManager.enablePolygonOffset();
 			GlStateManager.doPolygonOffset(-0.025f, 1.0f);
+			EMFManager.again(this.endermanRenderer.getMainModel());
 			this.endermanRenderer.getMainModel().render(entityenderman, f, f1, f3, f4, f5, f6);
 			GlStateManager.disablePolygonOffset();
 			DeferredStateManager.setEmissionConstant(0.0f);
@@ -106,6 +108,7 @@ public class LayerEndermanEyes implements LayerRenderer<EntityEnderman> {
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) i / 1.0F, (float) j / 1.0F);
 		GlStateManager.enableLighting();
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		EMFManager.again(this.endermanRenderer.getMainModel());
 		this.endermanRenderer.getMainModel().render(entityenderman, f, f1, f3, f4, f5, f6);
 		this.endermanRenderer.func_177105_a(entityenderman, f2);
 		GlStateManager.depthMask(true);

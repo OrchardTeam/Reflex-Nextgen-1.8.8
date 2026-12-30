@@ -289,13 +289,41 @@ public class EaglercraftGPU {
 		dp.count = count;
 	}
 
+	public static void uploadPackList(int target, IntBuffer buffer, int count) {
+		DisplayList dp = mapDisplayListsGL.get(target);
+		if(dp.vertexArray == null) {
+			dp.vertexArray = createGLVertexArray();
+			dp.bindQuad = 0;
+		}
+		if(dp.vertexBuffer == null) {
+			dp.vertexBuffer = createGLArrayBuffer();
+		}
+		bindVAOGLArrayBufferNow(dp.vertexBuffer);
+		_wglBufferData(GL_ARRAY_BUFFER, buffer, GL_STATIC_DRAW);
+		bindGLVertexArray(dp.vertexArray);
+		bindVAOGLArrayBuffer(dp.vertexBuffer);
+		int[][] attribs = { { 0, 3, GL_FLOAT, 0, 0 }, { 1, 4, GL_UNSIGNED_BYTE, 1, 12 }, { 2, 2, GL_FLOAT, 0, 16 },
+				{ 3, 4, GL_BYTE, 1, 24 }, { 4, 2, GL_UNSIGNED_SHORT, 0, 28 }, { 10, 4, GL_SHORT, 0, 32 },
+				{ 11, 2, GL_FLOAT, 0, 40 }, { 12, 4, GL_BYTE, 1, 48 } };
+		for(int[] a : attribs) {
+			enableVertexAttribArray(a[0]);
+			vertexAttribPointer(a[0], a[1], a[2], a[3] == 1, 52, a[4]);
+		}
+		dp.attribs = ATTRIB_TEXTURE | ATTRIB_COLOR | ATTRIB_NORMAL | ATTRIB_LIGHTMAP;
+		dp.extra = true;
+		dp.mode = GL_QUADS;
+		dp.count = count;
+	}
+
 	public static void glCallList(int displayList) {
 		DisplayList dp = mapDisplayListsGL.get(displayList);
 		if(dp == null) {
 			throw new NullPointerException("Tried to call a display list that does not exist: " + displayList);
 		}
 		if(dp.attribs != -1) {
+			FixedFunctionPipeline.extra = dp.extra;
 			FixedFunctionPipeline p = FixedFunctionPipeline.setupRenderDisplayList(dp.attribs).update();
+			FixedFunctionPipeline.extra = false;
 			bindGLVertexArray(dp.vertexArray);
 			if(dp.mode == GL_QUADS) {
 				int cnt = dp.count;

@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelEnderCrystal;
@@ -55,6 +56,7 @@ public class RenderEnderCrystal extends Render<EntityEnderCrystal> {
 		this.bindTexture(enderCrystalTextures);
 		float f3 = MathHelper.sin(f2 * 0.2F) / 2.0F + 0.5F;
 		f3 = f3 * f3 + f3;
+		EMFManager.object(this.modelEnderCrystal, entityendercrystal, 0.0F, false, "end_crystal");
 		this.modelEnderCrystal.render(entityendercrystal, 0.0F, f2 * 3.0F, f3 * 0.2F, 0.0F, 0.0F, 0.0625F);
 		GlStateManager.popMatrix();
 		super.doRender(entityendercrystal, d0, d1, d2, f, f1);

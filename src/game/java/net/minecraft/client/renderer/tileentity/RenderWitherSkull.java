@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.minecraft.client.model.ModelSkeletonHead;
 import net.minecraft.client.renderer.entity.Render;
@@ -74,6 +75,7 @@ public class RenderWitherSkull extends Render<EntityWitherSkull> {
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
 		GlStateManager.enableAlpha();
 		this.bindEntityTexture(entitywitherskull);
+		EMFManager.object(this.skeletonHeadModel, entitywitherskull, 0.0F, false, "wither_skull");
 		this.skeletonHeadModel.render(entitywitherskull, 0.0F, 0.0F, 0.0F, f2, f3, f4);
 		GlStateManager.popMatrix();
 		super.doRender(entitywitherskull, d0, d1, d2, f, f1);

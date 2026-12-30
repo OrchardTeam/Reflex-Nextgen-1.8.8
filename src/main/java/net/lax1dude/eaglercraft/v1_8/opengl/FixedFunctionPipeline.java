@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.opengl;
 
+import reflex.shader.render.Shaders;
 import static net.lax1dude.eaglercraft.v1_8.internal.PlatformOpenGL.*;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
@@ -145,12 +146,12 @@ public class FixedFunctionPipeline {
 	}
 	
 	void drawArrays(int mode, int offset, int count) {
-		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
+		EaglercraftGPU.bindGLShaderProgram(current);
 		EaglercraftGPU.drawArrays(mode, offset, count);
 	}
 	
 	void drawDirectArrays(int mode, int offset, int count) {
-		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
+		EaglercraftGPU.bindGLShaderProgram(current);
 		offset += directBaseOffset;
 		if(mode == GL_QUADS) {
 			int offset2 = (offset >> 2) * 6;
@@ -178,17 +179,17 @@ public class FixedFunctionPipeline {
 	}
 	
 	void drawElements(int mode, int count, int type, int offset) {
-		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
+		EaglercraftGPU.bindGLShaderProgram(current);
 		EaglercraftGPU.drawElements(mode, count, type, offset);
 	}
 	
 	void drawRangeElements(int mode, int start, int end, int count, int type, int offset) {
-		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
+		EaglercraftGPU.bindGLShaderProgram(current);
 		EaglercraftGPU.drawRangeElements(mode, start, end, count, type, offset);
 	}
 	
 	void multiDrawElements(int mode, int[] counts, int type, int[] offsets, int draws) {
-		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
+		EaglercraftGPU.bindGLShaderProgram(current);
 		_wglMultiDrawElements(mode, counts, type, offsets, draws);
 	}
 
@@ -411,6 +412,8 @@ public class FixedFunctionPipeline {
 	private final int attribStride;
 
 	private final IProgramGL shaderProgram;
+	private IProgramGL current;
+	static boolean extra = false;
 	
 	private final IUniformGL stateColorUniform4f;
 	private float stateColorR = -999.0f;
@@ -516,6 +519,7 @@ public class FixedFunctionPipeline {
 
 	private FixedFunctionPipeline(int bits, int extBits, IProgramGL compiledProg) {
 		shaderProgram = compiledProg;
+		current = compiledProg;
 		
 		stateBits = bits;
 		stateHasAttribTexture = (bits & STATE_HAS_ATTRIB_TEXTURE) != 0;
@@ -688,6 +692,12 @@ public class FixedFunctionPipeline {
 	}
 	
 	public FixedFunctionPipeline update() {
+		
+		if(Shaders.drawing()) {
+			current = Shaders.program((stateBits & 15) | (extra ? 16 : 0), GlStateManager.stateTexture[0]);
+			return this;
+		}
+		current = shaderProgram;
 		
 		EaglercraftGPU.bindGLShaderProgram(shaderProgram);
 		

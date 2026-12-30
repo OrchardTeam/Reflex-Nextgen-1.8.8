@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import reflex.shader.render.Shaders;
+import reflex.shader.render.Phase;
 import fi.dy.masa.eagler.LitematicaHooks;
 import com.replaymod.render.hooks.ChunkLoadingRenderGlobal;
 import com.replaymod.eagler.ReplayHooks;
@@ -701,6 +703,8 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 					for (int m = 0, n = list1.size(); m < n; ++m) {
 						TileEntity tile = (TileEntity) list1.get(m);
 						if (!EntityCullingModule.hides(tile)) {
+							Shaders.phase(Phase.TILES);
+							Shaders.tile(tile);
 							TileEntityRendererDispatcher.instance.renderTileEntity(tile, partialTicks, -1);
 						}
 					}
@@ -713,6 +717,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 				}
 			}
 
+			Shaders.tile(null);
 			this.preRenderDamagedBlocks();
 
 			for (DestroyBlockProgress destroyblockprogress : this.damagedBlocks.values()) {
@@ -1344,6 +1349,58 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 		return i;
 	}
 
+	private final List<RenderChunk> shadowChunks = Lists.newArrayList();
+	private double shadowX;
+	private double shadowY;
+	private double shadowZ;
+
+	public void prepareShadow(double x, double y, double z, float[] view, float reach) {
+		this.shadowChunks.clear();
+		this.shadowX = x;
+		this.shadowY = y;
+		this.shadowZ = z;
+		for (RenderChunk chunk : this.viewFrustum.renderChunks) {
+			if (chunk.getCompiledChunk().isEmpty()) {
+				continue;
+			}
+			BlockPos pos = chunk.getPosition();
+			float px = (float) (pos.getX() + 8 - x);
+			float py = (float) (pos.getY() + 8 - y);
+			float pz = (float) (pos.getZ() + 8 - z);
+			if (Math.abs(view[0] * px + view[4] * py + view[8] * pz + view[12]) < reach
+					&& Math.abs(view[1] * px + view[5] * py + view[9] * pz + view[13]) < reach) {
+				this.shadowChunks.add(chunk);
+			}
+		}
+	}
+
+	public void renderShadow(EnumWorldBlockLayer layer) {
+		this.renderContainer.initialize(this.shadowX, this.shadowY, this.shadowZ);
+		for (int i = 0, l = this.shadowChunks.size(); i < l; ++i) {
+			if (!this.shadowChunks.get(i).getCompiledChunk().isLayerEmpty(layer)) {
+				this.renderContainer.addRenderChunk(this.shadowChunks.get(i), layer);
+			}
+		}
+		this.renderBlockLayer(layer);
+	}
+
+	public void renderShadowEntities(float partialTicks) {
+		ICamera all = new ICamera() {
+			public boolean isBoundingBoxInFrustum(AxisAlignedBB box) {
+				return true;
+			}
+
+			public void setPosition(double x, double y, double z) {
+			}
+		};
+		GlStateManager.pushMatrix();
+		this.renderEntities(this.mc.getRenderViewEntity(), all, partialTicks);
+		if (this.mc.gameSettings.thirdPersonView == 0 && !this.mc.thePlayer.isSpectator()) {
+			this.renderManager.renderEntitySimple(this.mc.thePlayer, partialTicks);
+		}
+		GlStateManager.popMatrix();
+	}
+
 	private void renderBlockLayer(EnumWorldBlockLayer blockLayerIn) {
 		this.mc.entityRenderer.enableLightmap();
 		this.renderContainer.renderChunkLayer(blockLayerIn);
@@ -1549,6 +1606,7 @@ public class RenderGlobal implements IWorldAccess, IResourceManagerReloadListene
 			float f16 = 1.0F - this.theWorld.getRainStrength(partialTicks);
 			GlStateManager.color(1.0F, 1.0F, 1.0F, f16);
 			GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
+			GlStateManager.rotate(Shaders.sunTilt(), 0.0F, 0.0F, 1.0F);
 			CustomSky.renderSky(this.theWorld, this.renderEngine, partialTicks);
 			GlStateManager.rotate(this.theWorld.getCelestialAngle(partialTicks) * 360.0F, 1.0F, 0.0F, 0.0F);
 			this.renderEngine.bindTexture(locationSunPng);

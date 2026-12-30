@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
+import reflex.shader.render.Pbr;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import java.io.IOException;
@@ -120,6 +121,9 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 		textureLocation.cachedPointerType = ResourceLocation.CACHED_POINTER_TEXTURE;
 		textureLocation.cachedPointer = textureObj;
 		this.mapTextureObjects.put(textureLocation, textureObj);
+		if (textureObj != TextureUtil.missingTexture) {
+			Pbr.name(textureObj.getGlTextureId(), textureObj instanceof SimpleTexture ? textureLocation : null);
+		}
 		return flag;
 	}
 

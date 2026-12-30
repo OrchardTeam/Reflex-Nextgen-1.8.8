@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import traben.entity_model_features.models.animation.EMFState;
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.v1_8.opengl.OpenGlHelper;
 import net.lax1dude.eaglercraft.v1_8.opengl.WorldRenderer;
@@ -116,8 +117,15 @@ public abstract class RenderLiving<T extends EntityLiving> extends RendererLivin
 			double d11 = this.interpolateValue(entityLivingIn.prevPosY, entityLivingIn.posY, (double) partialTicks);
 			double d12 = this.interpolateValue(entityLivingIn.prevPosZ, entityLivingIn.posZ, (double) partialTicks)
 					+ d3;
-			x = x + d2;
-			z = z + d3;
+			double offsetX = EMFState.shadow(entityLivingIn, EMFState.LEASH_X, 0.0F);
+			double offsetY = EMFState.shadow(entityLivingIn, EMFState.LEASH_Y, 0.0F);
+			double offsetZ = EMFState.shadow(entityLivingIn, EMFState.LEASH_Z, 0.0F);
+			d10 += offsetX;
+			d11 += offsetY;
+			d12 += offsetZ;
+			x = x + d2 + offsetX;
+			y = y + offsetY;
+			z = z + d3 + offsetZ;
 			double d13 = (double) ((float) (d6 - d10));
 			double d14 = (double) ((float) (d7 - d11));
 			double d15 = (double) ((float) (d8 - d12));

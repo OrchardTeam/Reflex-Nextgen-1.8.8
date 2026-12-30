@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.tileentity;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.mojang.authlib.GameProfile;
@@ -126,6 +127,9 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<TileEntit
 		GlStateManager.enableRescaleNormal();
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
 		GlStateManager.enableAlpha();
+		String[] kinds = { "head_skeleton", "head_wither_skeleton", "head_zombie", "", "head_creeper" };
+		EMFManager.object(modelskeletonhead, null, 0.0F, parInt2 >= 0,
+				kinds[parInt1 < 0 || parInt1 > 4 ? 0 : parInt1]);
 		modelskeletonhead.render((Entity) null, 0.0F, 0.0F, 0.0F, parFloat4, 0.0F, f);
 		GlStateManager.popMatrix();
 		if (parInt2 >= 0) {

@@ -16,6 +16,7 @@
 
 package net.lax1dude.eaglercraft.v1_8.opengl.ext.dynamiclights;
 
+import reflex.shader.render.Shaders;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -83,7 +84,7 @@ public class DynamicLightsStateManager {
 	}
 
 	public static boolean isDynamicLightsRender() {
-		return bucketLoader != null;
+		return bucketLoader != null && !Shaders.on();
 	}
 
 	public static boolean isInDynamicLightsPass() {

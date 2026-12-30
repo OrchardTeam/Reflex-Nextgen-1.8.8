@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
+import traben.entity_model_features.EMFManager;
 import static net.lax1dude.eaglercraft.v1_8.opengl.RealOpenGLEnums.*;
 
 import net.lax1dude.eaglercraft.v1_8.opengl.GlStateManager;
@@ -85,6 +86,7 @@ public class LayerSpiderEyes implements LayerRenderer<EntitySpider> {
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			GlStateManager.enablePolygonOffset();
 			GlStateManager.doPolygonOffset(-0.025f, 1.0f);
+			EMFManager.again(this.spiderRenderer.getMainModel());
 			this.spiderRenderer.getMainModel().render(entityspider, f, f1, f3, f4, f5, f6);
 			GlStateManager.disablePolygonOffset();
 			DeferredStateManager.setEmissionConstant(0.0f);
@@ -107,6 +109,7 @@ public class LayerSpiderEyes implements LayerRenderer<EntitySpider> {
 		int k = i / 65536;
 		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, (float) j / 1.0F, (float) k / 1.0F);
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		EMFManager.again(this.spiderRenderer.getMainModel());
 		this.spiderRenderer.getMainModel().render(entityspider, f, f1, f3, f4, f5, f6);
 		i = entityspider.getBrightnessForRender(f2);
 		j = i % 65536;
