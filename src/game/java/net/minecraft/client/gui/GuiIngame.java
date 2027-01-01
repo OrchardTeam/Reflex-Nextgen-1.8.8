@@ -60,6 +60,7 @@ import net.minecraft.util.StringUtils;
 import net.minecraft.world.border.WorldBorder;
 import reflex.client.Reflex;
 import reflex.client.feature.hud.impl.bossbar.BossBarModule;
+import reflex.client.feature.module.impl.blur.VignetteModule;
 import reflex.client.feature.module.impl.hotbar.SmoothHotbarModule;
 import reflex.client.feature.module.impl.tab.TabSlide;
 import reflex.client.feature.module.impl.tab.TabSlideModule;
@@ -153,6 +154,11 @@ public class GuiIngame extends Gui {
 		GlStateManager.tryBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, 1, 0);
 		GlStateManager.enableDepth();
 		GlStateManager.disableLighting();
+
+		VignetteModule vignetteMod = VignetteModule.getInstance();
+		if (vignetteMod != null && vignetteMod.enabled) {
+			vignetteMod.renderOverlay(this.mc, scaledresolution);
+		}
 
 		ItemStack itemstack = this.mc.thePlayer.inventory.armorItemInSlot(3);
 		if (this.mc.gameSettings.thirdPersonView == 0 && itemstack != null

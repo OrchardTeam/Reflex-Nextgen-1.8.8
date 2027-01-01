@@ -11,6 +11,7 @@ import net.minecraft.entity.item.EntityTNTPrimed;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
+import reflex.client.feature.module.impl.tnt.TNTTimerModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -98,6 +99,10 @@ public class RenderTNTPrimed extends Render<EntityTNTPrimed> {
 			DeferredStateManager.enableMaterialTexture();
 			GlStateManager.disableShaderBlendAdd();
 			GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+		}
+		TNTTimerModule tntMod = TNTTimerModule.getInstance();
+		if (tntMod != null && tntMod.enabled) {
+			tntMod.renderTimer(entitytntprimed, this.renderManager, this.getFontRendererFromRenderManager(), d0, d1, d2);
 		}
 	}
 

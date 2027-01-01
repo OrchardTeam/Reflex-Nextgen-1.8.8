@@ -5,6 +5,9 @@
 
 package reflex.client.feature.module;
 
+import reflex.client.feature.module.impl.blur.VignetteModule;
+import reflex.client.feature.module.impl.fire.FireHeightModule;
+import reflex.client.feature.module.impl.glint.GlintColorizerMod;
 import reflex.client.feature.module.impl.mobs.EntityTexturesModule;
 import reflex.client.feature.module.impl.mobs.MobModelsModule;
 import reflex.client.feature.hud.impl.armor.ArmorModule;
@@ -49,6 +52,7 @@ import reflex.client.feature.module.impl.scale.RenderScaleModule;
 import reflex.client.feature.module.impl.sneak.SmoothSneak;
 import reflex.client.feature.module.impl.tab.TabSlideModule;
 import reflex.client.feature.module.impl.threads.ThreadedChunksModule;
+import reflex.client.feature.module.impl.tnt.TNTTimerModule;
 import reflex.client.feature.module.impl.toggle.ToggleSneakModule;
 import reflex.client.feature.module.impl.toggle.ToggleSprintModule;
 import reflex.client.feature.module.impl.world.TimeModule;
@@ -106,6 +110,7 @@ public class ModuleManager {
         register(new AutoGgModule(), "Network", "trophy");
         register(new SmoothZoomModule(), "Smooth", "zoom-in");
         register(new SmoothHotbarModule(), "Smooth", "rectangle-ellipsis");
+        //Remaking all of these soon in reflex.perf2
         register(new FramePacingModule(), "FPS", "gauge");
         register(new EntityCullingModule(), "FPS", "eye-off");
         register(new ThreadedChunksModule(), "FPS", "cpu");
@@ -120,6 +125,10 @@ public class ModuleManager {
         register(new WispcraftModule(), "Network", "globe");
         register(new ProtocolModule(), "Network", "arrow-left-right");
         // register(new ChunkSlideModule()); This is too buggy i'll fix this later
+        register(new GlintColorizerMod(), "Visual", "sparkles");
+        register(new FireHeightModule(), "Visual", "flame");
+        register(new TNTTimerModule(), "Visual", "dynamite");
+        register(new VignetteModule(), "Visual", "circle-dot");
     }//yes I am so fucking lazy im not making a category and manually typing it and im using icons i found off lucide
 
     public Module find(String name) {

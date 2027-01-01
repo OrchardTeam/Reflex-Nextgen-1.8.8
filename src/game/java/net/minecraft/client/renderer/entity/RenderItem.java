@@ -72,6 +72,7 @@ import net.optifine.Config;
 import net.optifine.CustomItems;
 import reflex.client.feature.module.impl.animations.AnimationsModule;
 import reflex.client.feature.module.impl.animations.OldItems;
+import reflex.client.feature.module.impl.glint.GlintColorizerMod;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -273,6 +274,11 @@ public class RenderItem implements IResourceManagerReloadListener {
 		float f = (float) (ReplayHooks.time() % 3000L) / 3000.0F / 8.0F;
 		GlStateManager.translate(f, 0.0F, 0.0F);
 		GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
+
+		GlintColorizerMod glintMod = GlintColorizerMod.getInstance();
+		if (glintMod != null && glintMod.enabled) {
+			glintMod.applyGlintColor();
+		}
 		this.renderModel(model, -8372020);
 		GlStateManager.popMatrix();
 		GlStateManager.pushMatrix();
@@ -280,7 +286,11 @@ public class RenderItem implements IResourceManagerReloadListener {
 		float f1 = (float) (ReplayHooks.time() % 4873L) / 4873.0F / 8.0F;
 		GlStateManager.translate(-f1, 0.0F, 0.0F);
 		GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
+		if (glintMod != null && glintMod.enabled) {
+			glintMod.applyGlintColor();
+		}
 		this.renderModel(model, -8372020);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.popMatrix();
 		GlStateManager.matrixMode(GL_MODELVIEW);
 		GlStateManager.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

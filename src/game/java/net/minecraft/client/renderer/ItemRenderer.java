@@ -32,6 +32,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.MapData;
 import reflex.client.feature.module.impl.animations.AnimationsModule;
 import reflex.client.feature.module.impl.animations.OldItems;
+import reflex.client.feature.module.impl.fire.FireHeightModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
@@ -483,6 +484,11 @@ public class ItemRenderer {
 
 		for (int i = 0; i < 2; ++i) {
 			GlStateManager.pushMatrix();
+			FireHeightModule fireMod = FireHeightModule.getInstance();
+			if (fireMod != null && fireMod.enabled) {
+				GlStateManager.translate(0.0F, fireMod.getYOffset(), 0.0F);
+				GlStateManager.scale(1.0F, fireMod.getScaleY(), 1.0F);
+			}
 			EaglerTextureAtlasSprite textureatlassprite = this.mc.getTextureMapBlocks()
 					.getAtlasSprite("minecraft:blocks/fire_layer_1");
 			this.mc.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
