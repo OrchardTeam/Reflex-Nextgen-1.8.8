@@ -26,6 +26,7 @@ import reflex.client.feature.module.Setting;
 import reflex.client.feature.module.impl.network.WispcraftModule;
 import reflex.client.feature.module.setting.ColorSetting;
 import reflex.client.feature.module.setting.SwitchSetting;
+import reflex.client.feature.profile.gui.ProfileScreen;
 import velour.base.color.Colors;
 import velour.base.draw.Rects;
 import velour.base.effect.MenuBlur;
@@ -76,6 +77,7 @@ public class ClickGui extends GuiScreen {
     private int size;
 
     private final Tabs tabs = new Tabs(CATEGORIES);
+    private final SideButton profiles = new SideButton(new Svg("user", false), "Profiles");
     private final SideButton editHud = new SideButton(new Svg("move", false), "Edit HUD");
     private final SideButton options = new SideButton(new Svg("settings", false), "Options");
     private final SettingList optionList = new SettingList(OPTIONS);
@@ -195,6 +197,9 @@ public class ClickGui extends GuiScreen {
         LOGO.draw(x + 9, y + 5, 18, Fade.color(Palette.TEXT));
         Words.big("Reflex", x + 31, y + 9.6, Fade.color(Palette.TEXT));
         tabs.draw(x + 6, y + 29, SIDE - 6, mouseX, mouseY, !inOptions && search.isEmpty());
+
+        //future george the gap is 19 between each
+        profiles.draw(x + 6, y + panelHeight -61, SIDE - 6, mouseX, mouseY, false);
         editHud.draw(x + 6, y + panelHeight - 42, SIDE - 6, mouseX, mouseY, false);
         options.draw(x + 6, y + panelHeight - 23, SIDE - 6, mouseX, mouseY, inOptions);
     }
@@ -465,6 +470,11 @@ public class ClickGui extends GuiScreen {
             mc.displayGuiScreen(new HudEditor(moduleManager));
             return;
         }
+        if (profiles.click(mouseX, mouseY)) {
+            mc.displayGuiScreen(new ProfileScreen(moduleManager));
+            return;
+        }
+
         if (tabs.click(mouseX, mouseY)) {
             if (inOptions || detail != null) {
                 slideIn.set(0);

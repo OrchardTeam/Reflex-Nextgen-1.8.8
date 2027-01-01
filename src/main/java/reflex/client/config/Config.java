@@ -13,10 +13,8 @@ import reflex.client.feature.hud.impl.custom.Customs;
 import reflex.client.feature.module.Module;
 import reflex.client.feature.module.ModuleManager;
 import reflex.client.feature.module.Setting;
+import reflex.client.feature.profile.code.ProfileManager;
 
-/**
- * saves and loads everything
- */
 public class Config {
     private static final String KEY = "reflex_config";
 
@@ -44,8 +42,6 @@ public class Config {
 
     public static void load(ModuleManager moduleManager) {
         byte[] data = EagRuntime.getStorage(KEY);
-
-        // Nothing saved yet, keep the defaults
         if (data == null) {
             return;
         }
@@ -53,8 +49,6 @@ public class Config {
         for (String entry : new String(data, StandardCharsets.UTF_8).split("\n")) {
             int dot = entry.indexOf('.');
             int equals = entry.indexOf('=');
-
-            // skip anything that looks broken
             if (dot < 0 || equals < dot) {
                 continue;
             }

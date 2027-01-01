@@ -7,6 +7,7 @@ package reflex.client;
 
 import net.lax1dude.eaglercraft.v1_8.internal.KeyboardConstants;
 import net.minecraft.client.Minecraft;
+import reflex.client.feature.profile.code.ProfileManager;
 import reflex.shader.pack.PackStore;
 import reflex.client.config.Config;
 import reflex.client.feature.gui.clickgui.ClickGui;
@@ -45,6 +46,7 @@ public class Reflex {
 
         // Has to be after loadMods so there are mods to load into
         Config.load(moduleManager);
+        ProfileManager.getInstance().init(moduleManager);
         PackStore.restore();
         WispcraftModule.send();
 

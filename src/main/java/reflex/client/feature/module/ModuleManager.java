@@ -127,7 +127,7 @@ public class ModuleManager {
         // register(new ChunkSlideModule()); This is too buggy i'll fix this later
         register(new GlintColorizerMod(), "Visual", "sparkles");
         register(new FireHeightModule(), "Visual", "flame");
-        register(new TNTTimerModule(), "Visual", "dynamite");
+        register(new TNTTimerModule(), "Visual", "bomb");
         register(new VignetteModule(), "Visual", "circle-dot");
     }//yes I am so fucking lazy im not making a category and manually typing it and im using icons i found off lucide
 
