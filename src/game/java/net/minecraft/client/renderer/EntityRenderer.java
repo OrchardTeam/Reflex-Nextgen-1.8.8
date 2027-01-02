@@ -2,6 +2,7 @@ package net.minecraft.client.renderer;
 
 import reflex.client.feature.module.impl.mobs.MobModelsModule;
 import reflex.client.feature.module.impl.mobs.EntityTexturesModule;
+import reflex.perf2.warp.HooksWarp;
 import traben.entity_model_features.models.animation.EMFState;
 import reflex.shader.render.Shaders;
 import reflex.shader.render.Phase;
@@ -120,12 +121,12 @@ import reflex.client.feature.module.impl.world.WeatherModule;
 
 /**+
  * This portion of EaglercraftX contains deobfuscated Minecraft 1.8 source code.
- * 
+ *
  * Minecraft 1.8.8 bytecode is (c) 2015 Mojang AB. "Do not distribute!"
  * Mod Coder Pack v9.18 deobfuscation configs are (c) Copyright by the MCP Team
- * 
+ *
  * EaglercraftX 1.8 patch files (c) 2022-2025 lax1dude, ayunami2000. All Rights Reserved.
- * 
+ *
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -136,7 +137,7 @@ import reflex.client.feature.module.impl.world.WeatherModule;
  * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- * 
+ *
  */
 public class EntityRenderer implements IResourceManagerReloadListener {
 	private static final Logger logger = LogManager.getLogger();
@@ -595,7 +596,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			if (entity instanceof EntityAnimal) {
 				EntityAnimal entityanimal = (EntityAnimal) entity;
 				GlStateManager.rotate(entityanimal.prevRotationYawHead
-						+ (entityanimal.rotationYawHead - entityanimal.prevRotationYawHead) * partialTicks + 180.0F,
+								+ (entityanimal.rotationYawHead - entityanimal.prevRotationYawHead) * partialTicks + 180.0F,
 						0.0F, 1.0F, 0.0F);
 			} else {
 				GlStateManager.rotate(
@@ -660,25 +661,31 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.rotate(-((float) this.rendererUpdateCount + partialTicks) * (float) b0, 0.0F, 1.0F, 1.0F);
 		}
 
-		EntityRendererHandler.beforeCamera();
-		this.orientCamera(partialTicks);
-		EntityRendererHandler.afterCamera();
+		Entity warpEntity = this.mc.getRenderViewEntity() != null ? this.mc.getRenderViewEntity() : this.mc.thePlayer;
+		HooksWarp.onCameraSetupStart(warpEntity);
+		try {
+			EntityRendererHandler.beforeCamera();
+			this.orientCamera(partialTicks);
+			EntityRendererHandler.afterCamera();
+		} finally {
+			HooksWarp.onCameraSetupEnd();
+		}
 		if (this.debugView) {
 			switch (this.debugViewDirection) {
-			case 0:
-				GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-				break;
-			case 1:
-				GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-				break;
-			case 2:
-				GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
-				break;
-			case 3:
-				GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-				break;
-			case 4:
-				GlStateManager.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
+				case 0:
+					GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
+					break;
+				case 1:
+					GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+					break;
+				case 2:
+					GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
+					break;
+				case 3:
+					GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
+					break;
+				case 4:
+					GlStateManager.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
 			}
 		}
 
@@ -961,6 +968,20 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				b0 = -1;
 			}
 
+			if (this.mc.thePlayer != null) {
+				HooksWarp.onInputSample(
+						EagRuntime.nanoTime(),
+						this.mc.thePlayer.rotationYaw,
+						this.mc.thePlayer.rotationPitch,
+						this.mc.thePlayer.posX,
+						this.mc.thePlayer.posY,
+						this.mc.thePlayer.posZ,
+						this.mc.thePlayer.movementInput != null ? this.mc.thePlayer.movementInput.moveStrafe : 0.0F,
+						this.mc.thePlayer.movementInput != null ? this.mc.thePlayer.movementInput.moveForward : 0.0F
+				);
+			}
+			HooksWarp.onLookDelta(f2, f3 * (float) b0);
+
 			if (this.mc.gameSettings.smoothCamera) {
 				this.smoothCamYaw += f2;
 				this.smoothCamPitch += f3;
@@ -1205,7 +1226,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 		boolean fxaa = !this.mc.gameSettings.shaders && !Shaders.on()
 				&& !EntityRendererHandler.isExporting() && ((this.mc.gameSettings.fxaa == 0 && this.mc.gameSettings.fancyGraphics)
-						|| this.mc.gameSettings.fxaa == 1);
+				|| this.mc.gameSettings.fxaa == 1);
 		if (fxaa) {
 			EffectPipelineFXAA.begin(this.mc.displayWidth, this.mc.displayHeight);
 		}
@@ -1476,7 +1497,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.renderCloudsCheck(renderglobal, partialTicks, pass);
 		}
 		Shaders.end();
-  		//motion blur hooks
+		//motion blur hooks
 		if (!EntityRendererHandler.isExporting()) {
 			MotionBlurModule.blur();
 		}
@@ -2258,7 +2279,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 						renderChunk.shadowLOD0InFrustum = shadowVisRet == BetterFrustum.INSIDE
 								? RenderChunk.ShadowFrustumState.INSIDE
 								: (shadowVisRet == BetterFrustum.INTERSECT ? RenderChunk.ShadowFrustumState.INTERSECT
-										: RenderChunk.ShadowFrustumState.OUTSIDE);
+								: RenderChunk.ShadowFrustumState.OUTSIDE);
 					} else {
 						renderChunk.shadowLOD0InFrustum = RenderChunk.ShadowFrustumState.OUTSIDE_BB;
 						return true;
@@ -2288,7 +2309,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			mc.renderGlobal.renderShadowLODEntities(entity, partialTicks, (renderChunk) -> {
 				return renderChunk.shadowLOD0FrameIndex == shadowFrameIndex
 						&& (renderChunk.shadowLOD0InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE
-								|| renderChunk.shadowLOD0InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE_BB);
+						|| renderChunk.shadowLOD0InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE_BB);
 			}, (renderChunk, renderManager, renderEntity) -> {
 				boolean b;
 				if (renderEntity.ignoreFrustumCheck) {
@@ -2297,7 +2318,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					return true;
 				} else if (renderChunk.shadowLOD0FrameIndex == shadowFrameIndex
 						&& ((b = renderChunk.shadowLOD0InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE)
-								|| renderChunk.shadowLOD0InFrustum == RenderChunk.ShadowFrustumState.INSIDE)) {
+						|| renderChunk.shadowLOD0InFrustum == RenderChunk.ShadowFrustumState.INSIDE)) {
 					return b;
 				} else {
 					AxisAlignedBB aabbEntity = renderEntity.getEntityBoundingBox();
@@ -2391,8 +2412,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 								renderChunk.shadowLOD1InFrustum = shadowVisRet == BetterFrustum.INSIDE
 										? RenderChunk.ShadowFrustumState.INSIDE
 										: (shadowVisRet == BetterFrustum.INTERSECT
-												? RenderChunk.ShadowFrustumState.INTERSECT
-												: RenderChunk.ShadowFrustumState.OUTSIDE);
+										? RenderChunk.ShadowFrustumState.INTERSECT
+										: RenderChunk.ShadowFrustumState.OUTSIDE);
 							} else {
 								renderChunk.shadowLOD1InFrustum = RenderChunk.ShadowFrustumState.OUTSIDE_BB;
 								return true;
@@ -2423,7 +2444,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				mc.renderGlobal.renderShadowLODEntities(entity, partialTicks, (renderChunk) -> {
 					return renderChunk.shadowLOD1FrameIndex == shadowFrameIndex
 							&& (renderChunk.shadowLOD1InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE
-									|| renderChunk.shadowLOD1InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE_BB);
+							|| renderChunk.shadowLOD1InFrustum == RenderChunk.ShadowFrustumState.OUTSIDE_BB);
 				}, (renderChunk, renderManager, renderEntity) -> {
 					boolean b;
 					if (renderEntity.ignoreFrustumCheck) {
@@ -2529,8 +2550,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 									renderChunk.shadowLOD2InFrustum = shadowVisRet == BetterFrustum.INSIDE
 											? RenderChunk.ShadowFrustumState.INSIDE
 											: (shadowVisRet == BetterFrustum.INTERSECT
-													? RenderChunk.ShadowFrustumState.INTERSECT
-													: RenderChunk.ShadowFrustumState.OUTSIDE);
+											? RenderChunk.ShadowFrustumState.INTERSECT
+											: RenderChunk.ShadowFrustumState.OUTSIDE);
 								} else {
 									renderChunk.shadowLOD2InFrustum = RenderChunk.ShadowFrustumState.OUTSIDE_BB;
 									return true;
